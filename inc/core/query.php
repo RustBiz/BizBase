@@ -56,7 +56,8 @@ function render_query( array $attributes, \WP_Block $block ): string {
 		if ( $is_current ) {
 			return html_entity_decode( get_pagenum_link( $target ), ENT_QUOTES, 'UTF-8' );
 		}
-		return add_query_arg( $param, $target > 1 ? $target : false );
+		// One leading slash: "//other.site" would be a different website.
+		return '/' . ltrim( add_query_arg( $param, $target > 1 ? $target : false ), '/\\' );
 	};
 
 	if ( $is_current ) {
@@ -264,7 +265,7 @@ function query_post_args( array $attributes, int $page ): ?array {
 	$meta_key = $attributes['metaKey'] ?? '';
 
 	if ( str_starts_with( $args['orderby'], 'meta_value' ) ) {
-		if ( ! $meta_key || is_protected_meta( $meta_key, 'post' ) ) {
+		if ( ! is_meta_allowed( $meta_key, 'post' ) ) {
 			$args['orderby'] = 'date';
 		} else {
 			$args['meta_key'] = $meta_key; // phpcs:ignore WordPress.DB.SlowDBQuery -- Chosen by the editor.
@@ -366,7 +367,7 @@ function query_meta_args( array $rules ): array {
 	foreach ( $rules as $rule ) {
 		$key = is_array( $rule ) && isset( $rule['key'] ) ? trim( $rule['key'] ) : '';
 
-		if ( ! $key || is_protected_meta( $key, 'post' ) ) {
+		if ( ! is_meta_allowed( $key, 'post' ) ) {
 			continue;
 		}
 

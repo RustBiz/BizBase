@@ -46,11 +46,9 @@
 			);
 		},
 		save: function ( props ) {
-			var url = props.attributes.url;
-
 			return h( be.RichText.Content, {
 				tagName: 'a',
-				href: url && url.indexOf( '{{' ) === -1 ? url : undefined,
+				href: bb.safeUrl( props.attributes.url ),
 				value: props.attributes.text,
 			} );
 		},

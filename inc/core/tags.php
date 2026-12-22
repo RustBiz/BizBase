@@ -136,7 +136,8 @@ function tag_value( string $name, array $options ): ?string {
 	$value = value_to_string( apply_filters( 'bizbase_tag_value', $value, $name, $options ) );
 
 	if ( '' === trim( $value ) ) {
-		return isset( $options['fallback'] ) ? (string) $options['fallback'] : '';
+		// Written by the author of the block, so it gets no more trust than a post.
+		return isset( $options['fallback'] ) ? wp_kses_post( (string) $options['fallback'] ) : '';
 	}
 
 	if ( ! empty( $options['trim'] ) ) {
@@ -171,7 +172,8 @@ function tag_link_url( string $to ): string {
 			return home_url( '/' );
 		case 'term':
 			$term = current_term();
-			return $term ? get_term_link( $term ) : '';
+			$url  = $term ? get_term_link( $term ) : '';
+			return is_string( $url ) ? $url : '';
 		case 'author':
 			$author = source_user_id( 'author' );
 			return $author ? get_author_posts_url( $author ) : '';
@@ -214,7 +216,8 @@ function tags_to_url( string $url ): string {
 			$value = tag_value( $found[1][0], parse_tag_options( isset( $found[2] ) ? $found[2][0] : '' ) );
 			$value = html_entity_decode( wp_strip_all_tags( (string) $value ), ENT_QUOTES, 'UTF-8' );
 
-			return 0 === $found[0][1] ? $value : rawurlencode( $value );
+			// Encoded brackets cannot start a shortcode.
+			return 0 === $found[0][1] ? str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $value ) : rawurlencode( $value );
 		},
 		$url,
 		-1,
@@ -250,7 +253,7 @@ function tags_to_html( string $html ): string {
 				function ( $found ) {
 					$is_url = in_array( strtolower( $found[1] ), url_attributes(), true );
 					$value  = html_entity_decode( $found[3], ENT_QUOTES, 'UTF-8' );
-					$value  = $is_url ? tags_to_url( $value ) : esc_attr( tags_to_text( $value ) );
+					$value  = $is_url ? tags_to_url( $value ) : neutralize_shortcodes( esc_attr( tags_to_text( $value ) ) );
 
 					return $found[1] . '="' . $value . '"';
 				},
@@ -276,7 +279,7 @@ function tags_to_html( string $html ): string {
 				// Post content was already filtered by WordPress. It may hold forms
 				// and embeds that wp_kses_post() would remove.
 				if ( 'post_content' !== strtolower( $found[1] ) ) {
-					$value = wp_kses_post( $value );
+					$value = neutralize_shortcodes( wp_kses_post( $value ) );
 				}
 
 				$url = ! empty( $options['link'] ) && is_string( $options['link'] ) ? tag_link_url( $options['link'] ) : '';

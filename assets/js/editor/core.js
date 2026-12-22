@@ -220,7 +220,36 @@
 		);
 	}
 
+	/**
+	 * A safe HTML tag name. The value comes from the post, which another user may
+	 * have written, and an administrator's save would store it without a filter.
+	 *
+	 * @param {string}   tag     Saved tag name.
+	 * @param {string[]} allowed Allowed tag names. The first is the fallback.
+	 * @return {string} Tag name.
+	 */
+	function safeTag( tag, allowed ) {
+		return allowed.indexOf( tag ) === -1 ? allowed[ 0 ] : tag;
+	}
+
+	/**
+	 * A link address for saved HTML, or undefined for dynamic tags and for schemes
+	 * that can run code.
+	 *
+	 * @param {string} url Address.
+	 * @return {string|undefined} Address.
+	 */
+	function safeUrl( url ) {
+		// Browsers ignore spaces and control characters inside "javascript:".
+		var scheme = /^([a-z][a-z0-9+.-]*):/i.exec( String( url || '' ).replace( /[\u0000-\u0020]/g, '' ) );
+		var isSafe = ! scheme || [ 'http', 'https', 'mailto', 'tel', 'sms' ].indexOf( scheme[ 1 ].toLowerCase() ) !== -1;
+
+		return url && isSafe && url.indexOf( '{{' ) === -1 ? url : undefined;
+	}
+
 	window.bizbase = {
+		safeTag: safeTag,
+		safeUrl: safeUrl,
 		h: h,
 		data: data,
 		can: can,

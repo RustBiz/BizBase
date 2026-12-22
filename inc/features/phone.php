@@ -57,12 +57,12 @@ function render_phone( array $args ): string {
 	return sprintf(
 		'<a href="%1$s" aria-label="%2$s" %3$s>%4$s<span class="bb-phone__text">%5$s<span class="bb-phone__number">%6$s</span></span></a>',
 		esc_attr( $link ),
-		esc_attr( $name ),
+		neutralize_shortcodes( esc_attr( $name ) ),
 		$args['attributes'],
 		// Icon-only on phones needs an icon.
 		$args['icon'] || $args['compact'] ? icon( 'phone' ) : '',
-		$label ? '<span class="bb-phone__label">' . esc_html( $label ) . '</span>' : '',
-		esc_html( $number )
+		$label ? '<span class="bb-phone__label">' . neutralize_shortcodes( esc_html( $label ) ) . '</span>' : '',
+		neutralize_shortcodes( esc_html( $number ) )
 	);
 }
 

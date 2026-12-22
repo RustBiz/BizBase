@@ -90,7 +90,9 @@ function meta_value( string $type, int $object_id, string $key ): mixed {
 	$parts = explode( '.', (string) $key, 2 );
 	$name  = $parts[0];
 
-	if ( ! $object_id || '' === $name || is_protected_meta( $name, $type ) ) {
+	$source = 'term' === $type ? "term_{$object_id}" : $object_id;
+
+	if ( ! $object_id || ! is_meta_allowed( $name, $type, $source ) ) {
 		return null;
 	}
 
@@ -98,7 +100,7 @@ function meta_value( string $type, int $object_id, string $key ): mixed {
 		return null;
 	}
 
-	$value = acf_value( $name, 'term' === $type ? "term_{$object_id}" : $object_id );
+	$value = acf_value( $name, $source );
 
 	if ( null === $value ) {
 		$value = get_metadata( $type, $object_id, $name, true );
@@ -177,7 +179,7 @@ function tag_post( array $options ): ?\WP_Post {
 function tag_term( array $options ): ?\WP_Term {
 	$term = ! empty( $options['id'] ) ? get_term( absint( $options['id'] ) ) : current_term();
 
-	return $term instanceof \WP_Term ? $term : null;
+	return $term instanceof \WP_Term && is_taxonomy_viewable( $term->taxonomy ) ? $term : null;
 }
 
 /**
@@ -336,7 +338,7 @@ function register_built_in_tags(): void {
 			__( 'Excerpt', 'bizbase' ),
 			$id + array( 'trim' => __( 'Number of words', 'bizbase' ) ),
 			function ( $post ) {
-					return post_password_required( $post ) ? '' : get_the_excerpt( $post );
+					return tag_post_excerpt( $post );
 			},
 		),
 		'post_date'          => array(
@@ -709,7 +711,9 @@ function tag_post_content(): string {
 
 	$post_id = current_post_id();
 
-	if ( ! $post_id || isset( $rendering[ $post_id ] ) ) {
+	// Two levels are enough for a template that lists posts. Posts that list each
+	// other could otherwise multiply without end.
+	if ( ! $post_id || isset( $rendering[ $post_id ] ) || count( $rendering ) >= 2 ) {
 		return '';
 	}
 
@@ -726,4 +730,26 @@ function tag_post_content(): string {
 	unset( $rendering[ $post_id ] );
 
 	return $content;
+}
+
+/**
+ * The excerpt of a post. WordPress builds a missing excerpt from the content, so
+ * a post that shows its own excerpt would otherwise render itself forever.
+ *
+ * @param \WP_Post $post Post.
+ */
+function tag_post_excerpt( \WP_Post $post ): string {
+	static $rendering = array();
+
+	if ( isset( $rendering[ $post->ID ] ) || post_password_required( $post ) ) {
+		return '';
+	}
+
+	$rendering[ $post->ID ] = true;
+
+	try {
+		return get_the_excerpt( $post );
+	} finally {
+		unset( $rendering[ $post->ID ] );
+	}
 }

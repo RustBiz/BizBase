@@ -22,7 +22,60 @@ function has_acf(): bool {
 }
 
 /**
- * Read an ACF field. Password fields are never returned.
+ * May tags, rules and queries use this ACF field? Password fields and fields
+ * whose name looks like a key or secret are refused.
+ *
+ * @param array           $field  ACF field array.
+ * @param int|string|null $source Where the field is read from, if known.
+ */
+function is_acf_field_allowed( array $field, int|string|null $source = null ): bool {
+	$allow = 'password' !== $field['type'] && ! is_secret_name( $field['name'] );
+
+	/**
+	 * Allow or refuse an ACF field.
+	 *
+	 * @param bool            $allow  Whether to allow the field.
+	 * @param array           $field  ACF field array.
+	 * @param int|string|null $source Where the field is read from, if known.
+	 */
+	return (bool) apply_filters( 'bizbase_allow_acf_field', $allow, $field, $source );
+}
+
+/**
+ * Does a field name look like it holds a secret, such as "stripe_api_key"?
+ *
+ * @param string $name Field, meta or option name.
+ */
+function is_secret_name( string $name ): bool {
+	return (bool) preg_match( '/(^|[_-])(pass(word|wd)?|secret|token|credentials?|(api|private|secret|access|licen[sc]e|auth)[_-]?key)([_-]|$)/i', $name );
+}
+
+/**
+ * May post or term meta with this name be read or searched? Refuses private keys
+ * (starting with "_"), secrets, and ACF fields that are not allowed.
+ *
+ * @param string          $name   Meta key.
+ * @param string          $type   post or term.
+ * @param int|string|null $source ACF object ID, when one object is read.
+ */
+function is_meta_allowed( string $name, string $type, int|string|null $source = null ): bool {
+	if ( '' === $name || is_protected_meta( $name, $type ) || is_secret_name( $name ) ) {
+		return false;
+	}
+
+	$field = false;
+
+	if ( $source && has_acf() ) {
+		$field = get_field_object( $name, $source, false, false );
+	} elseif ( function_exists( 'acf_get_field' ) ) {
+		$field = acf_get_field( $name );
+	}
+
+	return ! $field || is_acf_field_allowed( $field, $source );
+}
+
+/**
+ * Read an ACF field. Refused fields give null.
  *
  * @param string     $key    Field name.
  * @param int|string $source Post ID, "option", "term_12" or "user_3".
@@ -35,18 +88,7 @@ function acf_value( string $key, int|string|null $source ): mixed {
 
 	$field = get_field_object( $key, $source );
 
-	if ( ! $field || 'password' === $field['type'] ) {
-		return null;
-	}
-
-	/**
-	 * Block an ACF field from dynamic tags and query loops.
-	 *
-	 * @param bool       $allow  Whether to allow the field.
-	 * @param array      $field  ACF field array.
-	 * @param int|string $source Where the field is read from.
-	 */
-	if ( ! apply_filters( 'bizbase_allow_acf_field', true, $field, $source ) ) {
+	if ( ! $field || ! is_acf_field_allowed( $field, $source ) ) {
 		return null;
 	}
 

@@ -32,7 +32,7 @@
 		}
 
 		return h( 'div', { className: 'bizbase-attributes' },
-			h( 'p', null, __( 'Added to the outer HTML element. For example: data-section, aria-label, role, title. Script attributes such as onclick are not printed.', 'bizbase' ) ),
+			h( 'p', null, __( 'Added to the outer HTML element. For example: data-section, aria-label, role, title. Script attributes such as onclick, and form addresses, are not printed.', 'bizbase' ) ),
 			rows.map( function ( row, index ) {
 				return h( 'div', { key: index, className: 'bizbase-rule' },
 					h( bb.Text, {

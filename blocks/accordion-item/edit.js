@@ -24,7 +24,7 @@
 				),
 				h( 'div', be.useBlockProps( { className: 'bb-accordion__item is-open' } ),
 					h( 'div', { className: 'bb-accordion__title' },
-						h( be.RichText, { tagName: a.titleTag, value: a.title, onChange: set( 'title' ), placeholder: __( 'Title', 'bizbase' ), allowedFormats: [ 'core/bold', 'core/italic', 'bizbase/dynamic-tag' ] } )
+						h( be.RichText, { tagName: bb.safeTag( a.titleTag, [ 'span', 'h2', 'h3', 'h4', 'h5', 'h6' ] ), value: a.title, onChange: set( 'title' ), placeholder: __( 'Title', 'bizbase' ), allowedFormats: [ 'core/bold', 'core/italic', 'bizbase/dynamic-tag' ] } )
 					),
 					h( 'div', inner )
 				)

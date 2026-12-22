@@ -6,7 +6,8 @@
  * added to the block's outer element when it renders. Values may hold tags.
  *
  * SECURITY: anyone who can write a post can add attributes, so script-running
- * attributes (onclick and other on*, srcdoc) are refused and URLs are checked.
+ * attributes (onclick and other on*, srcdoc) and form addresses are refused, and
+ * URLs are checked.
  * Use the bizbase_allow_html_attribute filter to change that for a site.
  *
  * @package BizBase
@@ -32,9 +33,15 @@ function apply_custom_attributes( $html, array $block ): string {
 
 	$tag = new \WP_HTML_Tag_Processor( $html );
 
-	if ( ! $tag->next_tag() ) {
-		return $html;
-	}
+	// Never the elements that load or run code. A new address on one of those would
+	// put someone else's code on the page.
+	do {
+		if ( ! $tag->next_tag() ) {
+			return $html;
+		}
+	} while ( in_array( $tag->get_tag(), array( 'SCRIPT', 'STYLE', 'LINK', 'META', 'BASE', 'OBJECT', 'EMBED', 'TEMPLATE' ), true ) );
+
+	$is_frame = 'IFRAME' === $tag->get_tag();
 
 	foreach ( $block['attrs']['bbAttrs'] as $row ) {
 		if ( ! is_array( $row ) || empty( $row['name'] ) || ! is_string( $row['name'] ) ) {
@@ -48,13 +55,21 @@ function apply_custom_attributes( $html, array $block ): string {
 			continue;
 		}
 
+		// A frame keeps its own address and limits.
+		if ( $is_frame && in_array( $name, array( 'src', 'sandbox', 'allow' ), true ) ) {
+			continue;
+		}
+
 		if ( in_array( $name, url_attributes(), true ) ) {
 			// The tag processor escapes, so hand it the unescaped URL.
 			$tag->set_attribute( $name, html_entity_decode( tags_to_url( $value ), ENT_QUOTES, 'UTF-8' ) );
 			continue;
 		}
 
-		$value = has_tags( $value ) ? tags_to_text( $value ) : $value;
+		if ( has_tags( $value ) ) {
+			// Stand-ins for square brackets. The tag processor would escape an entity.
+			$value = str_replace( array( '[', ']' ), array( "\u{E0F0}", "\u{E0F1}" ), tags_to_text( $value ) );
+		}
 
 		if ( 'class' === $name ) {
 			foreach ( preg_split( '/\s+/', $value, -1, PREG_SPLIT_NO_EMPTY ) as $class ) {
@@ -70,7 +85,7 @@ function apply_custom_attributes( $html, array $block ): string {
 		}
 	}
 
-	return $tag->get_updated_html();
+	return str_replace( array( "\u{E0F0}", "\u{E0F1}" ), array( '&#091;', '&#093;' ), $tag->get_updated_html() );
 }
 
 /**
@@ -80,7 +95,7 @@ function apply_custom_attributes( $html, array $block ): string {
  */
 function is_allowed_attribute( string $name ): bool {
 	$valid   = (bool) preg_match( '/^[a-z_:@][a-z0-9_:.@-]*$/', $name );
-	$allowed = $valid && ! str_starts_with( $name, 'on' ) && 'srcdoc' !== $name;
+	$allowed = $valid && ! str_starts_with( $name, 'on' ) && ! in_array( $name, array( 'srcdoc', 'action', 'formaction' ), true );
 
 	// "@click" and "x-on:click" run code when Alpine.js or Vue is on the page.
 	if ( preg_match( '/^(@|:|v-|x-(on|init|data|bind|effect|html))/', $name ) ) {

@@ -58,8 +58,13 @@ function one_of( mixed $value, array $allowed, mixed $fallback = null ): mixed {
  */
 function array_path( mixed $data, string $path ): mixed {
 	foreach ( explode( '.', (string) $path ) as $key ) {
+		// Private keys stay private at any depth, whatever object or array holds them.
+		if ( in_array( $key, array( 'user_pass', 'user_email', 'user_login', 'user_activation_key', 'session_tokens', 'post_password' ), true ) ) {
+			return null;
+		}
+
 		if ( is_object( $data ) ) {
-			$data = get_object_vars( $data );
+			$data = readable_fields( $data );
 		}
 
 		if ( ! is_array( $data ) || ! array_key_exists( $key, $data ) ) {
@@ -70,6 +75,41 @@ function array_path( mixed $data, string $path ): mixed {
 	}
 
 	return $data;
+}
+
+/**
+ * The fields of an object that are safe to show. ACF can return whole user and
+ * post objects, which also hold password hashes and unpublished text.
+ *
+ * @param object $data Any object.
+ * @return array Empty when the visitor may not read it.
+ */
+function readable_fields( object $data ): array {
+	if ( $data instanceof \WP_User ) {
+		$fields = array( 'ID' => $data->ID );
+
+		foreach ( allowed_user_fields() as $name ) {
+			$fields[ $name ] = $data->get( $name );
+		}
+
+		return $fields;
+	}
+
+	if ( $data instanceof \WP_Post ) {
+		return can_read_post( $data->ID ) ? get_object_vars( $data ) : array();
+	}
+
+	return $data instanceof \WP_Term || $data instanceof \stdClass ? get_object_vars( $data ) : array();
+}
+
+/**
+ * Stop text from being run as a shortcode. Text from a visitor, such as search
+ * words, can end up in HTML that WordPress later scans for shortcodes.
+ *
+ * @param string $html Escaped HTML.
+ */
+function neutralize_shortcodes( string $html ): string {
+	return str_replace( array( '[', ']' ), array( '&#091;', '&#093;' ), $html );
 }
 
 /**
@@ -117,7 +157,7 @@ function html_attributes( array $attributes ): string {
 			continue;
 		}
 
-		$html .= true === $value ? ' ' . $name : sprintf( ' %s="%s"', $name, esc_attr( $value ) );
+		$html .= true === $value ? ' ' . $name : sprintf( ' %s="%s"', $name, neutralize_shortcodes( esc_attr( $value ) ) );
 	}
 
 	return $html;

@@ -8,6 +8,9 @@
 	var __ = wp.i18n.__;
 	var be = wp.blockEditor;
 
+	// Keep in step with render.php.
+	var TAGS = [ 'h2', 'h1', 'h3', 'h4', 'h5', 'h6', 'p', 'div' ];
+
 	bb.registerBlock( 'bizbase/headline', {
 		icon: 'heading',
 		edit: function ( props ) {
@@ -47,18 +50,18 @@
 				h( bb.IconPanel, props ),
 				h( bb.LinkPanel, props ),
 				// Without an icon the text is the block itself. With one it needs a wrapper.
-				icon ? h( a.tagName, blockProps,
+				icon ? h( bb.safeTag( a.tagName, TAGS ), blockProps,
 					! a.iconAfter && icon,
 					h( be.RichText, Object.assign( { tagName: 'span' }, text ) ),
 					a.iconAfter && icon
-				) : h( be.RichText, Object.assign( { tagName: a.tagName }, blockProps, text ) )
+				) : h( be.RichText, Object.assign( { tagName: bb.safeTag( a.tagName, TAGS ) }, blockProps, text ) )
 			);
 		},
 		merge: function ( attributes, next ) {
 			return { content: ( attributes.content || '' ) + ( next.content || '' ) };
 		},
 		save: function ( props ) {
-			return h( be.RichText.Content, { tagName: props.attributes.tagName, value: props.attributes.content } );
+			return h( be.RichText.Content, { tagName: bb.safeTag( props.attributes.tagName, TAGS ), value: props.attributes.content } );
 		},
 	} );
 }( window.wp, window.bizbase ) );

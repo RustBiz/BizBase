@@ -8,6 +8,9 @@
 	var __ = wp.i18n.__;
 	var be = wp.blockEditor;
 
+	// Keep in step with render.php.
+	var TAGS = [ 'p', 'div', 'span', 'li', 'address' ];
+
 	bb.registerBlock( 'bizbase/text', {
 		icon: 'text',
 		edit: function ( props ) {
@@ -19,7 +22,7 @@
 					h( bb.Select, { label: __( 'HTML tag', 'bizbase' ), value: a.tagName, options: [ 'p', 'div', 'span', 'li', 'address' ], onChange: set( 'tagName' ) } )
 				),
 				h( be.RichText, Object.assign( {}, be.useBlockProps( { className: 'bb-text' } ), {
-					tagName: a.tagName,
+					tagName: bb.safeTag( a.tagName, TAGS ),
 					// Lets WordPress split the block on Enter.
 					identifier: 'content',
 					value: a.content,
@@ -32,7 +35,7 @@
 			return { content: ( attributes.content || '' ) + ( next.content || '' ) };
 		},
 		save: function ( props ) {
-			return h( be.RichText.Content, { tagName: props.attributes.tagName, value: props.attributes.content } );
+			return h( be.RichText.Content, { tagName: bb.safeTag( props.attributes.tagName, TAGS ), value: props.attributes.content } );
 		},
 	} );
 }( window.wp, window.bizbase ) );
