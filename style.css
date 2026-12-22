@@ -3,14 +3,16 @@ Theme Name: BizBase
 Description: A GeneratePress child theme for small business and nonprofit sites. Adds block-built headers, footers, templates and popups, a full block library, dynamic tags, display rules, menu and blog layouts, and per-role editing limits.
 Author: RustBiz
 Template: generatepress
-Version: 1.1.2
+Version: 1.2.0
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.3
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: bizbase
+Update URI: https://github.com/RustBiz/BizBase
 
-GeneratePress loads this file on the front end by itself. Put client-specific
-CSS below. Theme CSS lives in /assets/css and in each /blocks/<name>/style.css.
+Updates replace every file in this folder. Put client-specific CSS in Appearance >
+Customize > Additional CSS, which updates leave alone. Theme CSS lives in
+/assets/css and in each /blocks/<name>/style.css.
 */

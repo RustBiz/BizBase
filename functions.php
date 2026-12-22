@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BIZBASE_VERSION', '1.1.2' );
+define( 'BIZBASE_VERSION', '1.2.0' );
 define( 'BIZBASE_DIR', get_stylesheet_directory() );
 define( 'BIZBASE_URI', get_stylesheet_directory_uri() );
 
@@ -85,6 +85,7 @@ function modules(): array {
 		'admin/panel',
 		'admin/panel-roles',
 		'admin/panel-tools',
+		'admin/updates',
 	);
 }
 

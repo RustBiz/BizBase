@@ -163,18 +163,18 @@ add_filter( 'walker_nav_menu_start_el', __NAMESPACE__ . '\submenu_button', 10, 4
  * Add a button that opens the sub-menu, so it works by keyboard and touch.
  *
  * @param string    $html  Link HTML.
- * @param \WP_Post  $item  Menu item.
+ * @param object    $item  Menu item. Plugins may add items that are not a WP_Post.
  * @param int       $depth Depth.
  * @param \stdClass $args  Menu arguments.
  */
-function submenu_button( string $html, \WP_Post $item, int $depth, $args ): string {
-	if ( empty( $args->bizbase_nav ) || ! in_array( 'menu-item-has-children', (array) $item->classes, true ) ) {
+function submenu_button( string $html, object $item, int $depth, $args ): string {
+	if ( empty( $args->bizbase_nav ) || ! in_array( 'menu-item-has-children', (array) ( $item->classes ?? array() ), true ) ) {
 		return $html;
 	}
 
 	return $html . sprintf(
 		'<button type="button" class="bb-nav__sub" aria-expanded="false" aria-label="%s"><svg viewBox="0 0 24 24" aria-hidden="true" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>',
 		/* translators: %s: menu item name */
-		esc_attr( sprintf( __( 'Sub-menu for %s', 'bizbase' ), wp_strip_all_tags( $item->title ) ) )
+		esc_attr( sprintf( __( 'Sub-menu for %s', 'bizbase' ), wp_strip_all_tags( $item->title ?? '' ) ) )
 	);
 }

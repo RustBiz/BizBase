@@ -17,9 +17,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 function print_tools_tab(): void {
 	$action = admin_url( 'admin-post.php' );
 	?>
-	<p><?php esc_html_e( 'Move a setup to another site: menu, blog and design settings, colors, type, spacing, role limits and elements. The phone number, image files, menus and pages are not included, so set those on the new site.', 'bizbase' ); ?></p>
+	<h2><?php esc_html_e( 'Version', 'bizbase' ); ?></h2>
+	<p>
+		<?php
+		/* translators: %s: version number */
+		echo esc_html( sprintf( __( 'BizBase %s', 'bizbase' ), BIZBASE_VERSION ) );
+		?>
+		<?php if ( current_user_can( 'update_themes' ) ) : ?>
+			&middot; <a href="<?php echo esc_url( self_admin_url( 'update-core.php?force-check=1' ) ); ?>"><?php esc_html_e( 'Check for updates', 'bizbase' ); ?></a>
+		<?php endif; ?>
+	</p>
 
 	<h2><?php esc_html_e( 'Export', 'bizbase' ); ?></h2>
+	<p><?php esc_html_e( 'Move a setup to another site: menu, blog and design settings, colors, type, spacing, role limits and elements. The phone number, image files, menus and pages are not included, so set those on the new site.', 'bizbase' ); ?></p>
 	<form method="post" action="<?php echo esc_url( $action ); ?>">
 		<input type="hidden" name="action" value="bizbase_export">
 		<?php wp_nonce_field( 'bizbase_export' ); ?>

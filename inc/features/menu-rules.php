@@ -46,11 +46,11 @@ add_action( 'wp_nav_menu_item_custom_fields', __NAMESPACE__ . '\menu_item_field'
 /**
  * Hidden input that holds the rules. The editor script draws the controls.
  *
- * @param int      $item_id Menu item ID.
- * @param \WP_Post $item    Menu item.
+ * @param int    $item_id Menu item ID.
+ * @param object $item    Menu item.
  */
-function menu_item_field( $item_id, \WP_Post $item ): void {
-	$rules = get_post_meta( $item->ID, MENU_RULES_META, true );
+function menu_item_field( $item_id, object $item ): void {
+	$rules = get_post_meta( (int) $item_id, MENU_RULES_META, true );
 
 	printf(
 		'<div class="bizbase-menu-rules description-wide" style="clear:both"><input type="hidden" name="bizbase_rules[%1$d]" value="%2$s"></div>',
@@ -87,9 +87,9 @@ add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\menu_screen_scripts' );
 /**
  * Load the rules builder on Appearance > Menus.
  *
- * @param string $screen Admin page.
+ * @param string|null $screen Admin page. Null in pop-up windows that plugins open.
  */
-function menu_screen_scripts( string $screen ): void {
+function menu_screen_scripts( ?string $screen ): void {
 	if ( 'nav-menus.php' !== $screen ) {
 		return;
 	}
