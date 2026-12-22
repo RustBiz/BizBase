@@ -1,0 +1,117 @@
+.bb-carousel {
+	--bb-show: var(--bb-slides);
+	display: grid;
+	/* Controls sit in a row below the slides, so they never cover content. */
+	grid-template-columns: 1fr auto auto auto 1fr;
+	gap: 16px 12px;
+	align-items: center;
+}
+
+.bb-carousel__track {
+	grid-column: 1 / -1;
+	grid-row: 1;
+	min-width: 0;
+}
+
+@media (max-width: 1024px) {
+	.bb-carousel {
+		--bb-show: var(--bb-slides-tablet);
+	}
+}
+
+@media (max-width: 768px) {
+	.bb-carousel {
+		--bb-show: var(--bb-slides-mobile);
+	}
+}
+
+.bb-carousel__track {
+	display: flex;
+	gap: var(--bb-gap);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.bb-carousel__track::-webkit-scrollbar {
+	display: none;
+}
+
+.bb-carousel__slide {
+	flex: 0 0 calc((100% - (var(--bb-show) - 1) * var(--bb-gap)) / var(--bb-show));
+	box-sizing: border-box;
+	min-width: 0;
+	background-position: center;
+	background-size: cover;
+	scroll-snap-align: start;
+}
+
+.bb-carousel__slide > :last-child {
+	margin-bottom: 0;
+}
+
+.bb-carousel__arrow.bb-carousel__arrow {
+	display: grid;
+	place-items: center;
+	grid-row: 2;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border-radius: 50%;
+	background: var(--base-2);
+	color: var(--contrast);
+	font-size: 22px;
+}
+
+.bb-carousel__arrow.bb-carousel__arrow:hover {
+	background: var(--accent);
+	color: #fff;
+}
+
+.bb-carousel__arrow.bb-carousel__arrow[hidden],
+.bb-carousel__dots[hidden] {
+	display: none;
+}
+
+.bb-carousel__arrow--prev {
+	grid-column: 2;
+}
+
+.bb-carousel__arrow--next {
+	grid-column: 4;
+}
+
+.bb-carousel__arrow:disabled {
+	opacity: 0.35;
+}
+
+.bb-carousel__dots {
+	display: flex;
+	grid-row: 2;
+	grid-column: 3;
+	justify-content: center;
+}
+
+/* 24px target with a 10px dot. */
+.bb-carousel__dot.bb-carousel__dot {
+	width: 24px;
+	height: 24px;
+	padding: 7px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--contrast-3) content-box;
+}
+
+.bb-carousel__dot.bb-carousel__dot[aria-current="true"] {
+	background: var(--accent) content-box;
+}
+
+.bb-carousel__pause.bb-carousel__pause {
+	grid-row: 2;
+	grid-column: 5;
+	justify-self: start;
+	padding: 4px 12px;
+	background: transparent;
+	color: var(--contrast-2);
+	font-size: 0.8em;
+}

@@ -1,0 +1,67 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/navigation",
+	"title": "Navigation",
+	"category": "bizbase",
+	"description": "A site menu with a mobile version.",
+	"textdomain": "bizbase",
+	"attributes": {
+		"menu": {
+			"type": "string",
+			"default": "primary"
+		},
+		"label": {
+			"type": "string"
+		},
+		"mobile": {
+			"type": "string",
+			"default": "offcanvas"
+		},
+		"panelStyle": {
+			"type": "string",
+			"default": "right"
+		},
+		"breakpoint": {
+			"type": "number",
+			"default": 768
+		},
+		"submenu": {
+			"type": "string",
+			"default": "hover"
+		},
+		"vertical": {
+			"type": "boolean",
+			"default": false
+		},
+		"toggleText": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"styleTargets": {
+			"linkStyles": {
+				"label": "Links",
+				"selector": " .bb-nav__list > li > a"
+			},
+			"currentStyles": {
+				"label": "Current link",
+				"selector": " .bb-nav__list > .current-menu-item > a"
+			},
+			"subStyles": {
+				"label": "Sub-menu",
+				"selector": " .sub-menu"
+			},
+			"toggleStyles": {
+				"label": "Menu button",
+				"selector": " > .bb-nav__toggle"
+			}
+		}
+	}
+}

@@ -1,0 +1,18 @@
+.bb-headline {
+	text-wrap: balance;
+}
+
+.bb-headline.has-icon {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+}
+
+.bb-headline a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.bb-headline a:hover {
+	color: var(--accent);
+}

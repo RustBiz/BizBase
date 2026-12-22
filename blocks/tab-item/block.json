@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/tab-item",
+	"title": "Tab",
+	"category": "bizbase",
+	"description": "One tab and its panel.",
+	"textdomain": "bizbase",
+	"parent": [
+		"bizbase/tabs"
+	],
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"render": "file:./render.php"
+}

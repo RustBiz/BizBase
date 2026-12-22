@@ -1,0 +1,598 @@
+/*
+ * BizBase base styles: shared pieces, menus, blog grid, popups.
+ * CSS for one block is in /blocks/{name}/style.css.
+ * Colors come from the Global Colors in the Customizer: --contrast, --base, --accent.
+ */
+
+/* ---------- Admin bar offset for sticky items ---------- */
+.admin-bar {
+	--bb-admin-bar: 32px;
+}
+
+@media (max-width: 782px) {
+	.admin-bar {
+		--bb-admin-bar: 46px;
+	}
+}
+
+@media (max-width: 600px) {
+	.admin-bar {
+		--bb-admin-bar: 0px;
+	}
+}
+
+/* ---------- Focus ---------- */
+:where(.bb-button, .bb-nav a, .bb-nav button, .bb-close, .bb-tabs__tab, .bb-accordion__title, .bb-carousel button, .bb-carousel__track, .page-numbers):focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* ---------- Site-width content inside a full-width block ----------
+ * The side padding matches the GeneratePress header, so edges line up. */
+:root {
+	--bb-gutter: 40px;
+}
+
+@media (max-width: 768px) {
+	:root {
+		--bb-gutter: 30px;
+	}
+}
+
+.bb-contained.bb-contained.bb-contained {
+	padding-right: max(var(--bb-gutter), calc((100% - var(--bb-container, 1200px)) / 2 + var(--bb-gutter)));
+	padding-left: max(var(--bb-gutter), calc((100% - var(--bb-container, 1200px)) / 2 + var(--bb-gutter)));
+}
+
+/* ---------- Icons ---------- */
+.bb-icon {
+	display: inline-flex;
+	flex: none;
+	font-size: 1.1em;
+}
+
+.bb-icon svg {
+	width: 1em;
+	height: 1em;
+}
+
+/* ---------- Default buttons, matching the Button block ---------- */
+button:where(:not(.menu-toggle)),
+input[type="submit"],
+.wp-block-button__link {
+	border-radius: 5px;
+}
+
+/* ---------- Space below blocks in normal page content ---------- */
+:where(.entry-content > :is(.bb-tabs, .bb-accordion, .bb-carousel, .bb-query, .bb-grid, .bb-image):not(:last-child)) {
+	margin-bottom: 1.5em;
+}
+
+/* ---------- Load more, page numbers and masonry ---------- */
+.bb-more {
+	margin: 30px 0;
+	text-align: center;
+}
+
+/* Progress is announced to screen readers. Only an error is shown to everyone. */
+.bb-more__status {
+	margin: 8px 0 0;
+}
+
+.bb-more__status:not(.is-error) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.bb-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 30px;
+}
+
+.bb-pagination .page-numbers {
+	min-width: 42px;
+	padding: 6px 12px;
+	border-radius: 5px;
+	text-align: center;
+}
+
+.bb-pagination a.page-numbers {
+	background: var(--base-2);
+	color: var(--contrast);
+}
+
+.bb-pagination a.page-numbers:hover {
+	background: var(--accent-3, var(--base));
+}
+
+.bb-pagination .current {
+	background: var(--accent);
+	color: #fff;
+}
+
+/* load-more.js adds is-packed and gives each item a row span. */
+.bb-masonry.is-packed {
+	grid-auto-rows: 4px;
+	row-gap: 0;
+	align-items: start;
+}
+
+/* ---------- Blog grid ---------- */
+.bb-blog--grid {
+	display: grid;
+	grid-template-columns: repeat(var(--bb-cols), minmax(0, 1fr));
+	gap: var(--bb-gap);
+}
+
+.bb-blog--grid > article {
+	margin: 0;
+}
+
+.bb-blog--grid > article > .inside-article {
+	box-sizing: border-box;
+	height: 100%;
+	margin: 0;
+}
+
+.bb-blog--grid.is-packed > article > .inside-article {
+	height: auto;
+}
+
+.bb-blog--feature-first > article:first-child {
+	grid-column: 1 / -1;
+}
+
+.separate-containers .bb-blog {
+	margin-bottom: var(--bb-gap);
+}
+
+@media (max-width: 1024px) {
+	.bb-blog--grid {
+		grid-template-columns: repeat(var(--bb-cols-tablet), minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 768px) {
+	.bb-blog--grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------- Menus made by render_nav() ---------- */
+.bb-nav {
+	position: relative;
+}
+
+.bb-nav ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bb-nav__list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.bb-nav li {
+	position: relative;
+	display: flex;
+	align-items: center;
+	margin: 0;
+}
+
+.bb-nav a {
+	display: block;
+	flex: 1;
+	padding: 10px 14px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.bb-nav a:hover,
+.bb-nav .current-menu-item > a {
+	color: var(--accent);
+}
+
+/* Undo the theme's button colors on icon buttons. */
+button.bb-nav__toggle,
+button.bb-nav__sub,
+button.bb-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+}
+
+button.bb-nav__toggle:hover,
+button.bb-nav__toggle:focus,
+button.bb-nav__sub:hover,
+button.bb-nav__sub:focus,
+button.bb-close:hover,
+button.bb-close:focus {
+	background: transparent;
+	color: var(--accent);
+}
+
+button.bb-nav__toggle {
+	display: none;
+	gap: 8px;
+	padding: 0 10px;
+}
+
+.bb-nav__toggle svg {
+	font-size: 1.5em;
+}
+
+.bb-nav__x,
+.bb-nav.is-open > .bb-nav__toggle .bb-nav__bars {
+	display: none;
+}
+
+.bb-nav.is-open > .bb-nav__toggle .bb-nav__x {
+	display: inline;
+}
+
+.bb-nav--horizontal button.bb-nav__sub {
+	min-width: 28px;
+	margin-left: -12px;
+}
+
+.bb-nav__sub svg {
+	transition: transform 0.2s;
+}
+
+.bb-nav li.is-open > .bb-nav__sub svg {
+	transform: rotate(180deg);
+}
+
+/* Horizontal sub-menus float below the bar. */
+.bb-nav--horizontal .sub-menu {
+	position: absolute;
+	z-index: 100;
+	top: 100%;
+	left: 0;
+	display: none;
+	min-width: 220px;
+	padding: 6px 0;
+	border-radius: 5px;
+	background: var(--base-3);
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+	color: var(--contrast);
+}
+
+.bb-nav--horizontal .sub-menu .sub-menu {
+	top: -6px;
+	left: 100%;
+}
+
+/* menus.js adds opens-left when a sub-menu would leave the screen. */
+.bb-nav--horizontal .opens-left > .sub-menu {
+	right: 0;
+	left: auto;
+}
+
+.bb-nav--horizontal .sub-menu .opens-left > .sub-menu {
+	right: 100%;
+}
+
+.bb-nav li.is-open > .sub-menu {
+	display: block;
+}
+
+@media (hover: hover) {
+	.bb-nav--horizontal.bb-nav--hover:not(.is-open) li:hover > .sub-menu {
+		display: block;
+	}
+}
+
+/* Stacked menus, and dropdowns opened on a phone. */
+.bb-nav--vertical > .bb-nav__list,
+.bb-nav.is-open > .bb-nav__list {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.bb-nav--vertical li,
+.bb-nav.is-open li {
+	flex-wrap: wrap;
+}
+
+.bb-nav--vertical .sub-menu,
+.bb-nav.is-open .sub-menu {
+	position: static;
+	display: none;
+	flex-basis: 100%;
+	min-width: 0;
+	padding: 0 0 0 16px;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+}
+
+.bb-nav.is-open > .bb-nav__list {
+	position: absolute;
+	z-index: 100;
+	top: 100%;
+	right: 0;
+	width: max-content;
+	min-width: min(280px, 90vw);
+	max-width: 90vw;
+	padding: 8px 0;
+	border-radius: 5px;
+	background: var(--base-3);
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+	color: var(--contrast);
+}
+
+/* ---------- Secondary menu bar ---------- */
+.bb-secondary-nav {
+	background: var(--bb-bar-bg, var(--base-2));
+	color: var(--bb-bar-text, var(--contrast-2));
+	font-size: 0.875em;
+}
+
+.bb-secondary-nav > .grid-container {
+	display: flex;
+	/* Less the padding of the links, so their text lines up with the header. */
+	padding: 0 calc(var(--bb-gutter) - 14px);
+}
+
+.bb-secondary-nav--center > .grid-container {
+	justify-content: center;
+}
+
+.bb-secondary-nav--right > .grid-container {
+	justify-content: flex-end;
+}
+
+.bb-secondary-nav a:hover {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* ---------- Mobile menu inside the GeneratePress header ---------- */
+.site-logo .bb-logo {
+	display: none;
+	max-width: 100%;
+	height: auto;
+	vertical-align: middle;
+}
+
+.bb-has-mobile-menu .main-navigation.toggled .bb-mobile-menu > ul {
+	display: block;
+}
+
+/* ---------- Dialogs: off-canvas panel and popups ---------- */
+.bb-offcanvas,
+.bb-popup {
+	box-sizing: border-box;
+	max-width: 100vw;
+	max-height: 100dvh;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.bb-offcanvas::backdrop,
+.bb-popup::backdrop {
+	background: rgba(20, 14, 11, 0.55);
+	animation: bb-fade 0.25s;
+}
+
+html.bb-dialog-open {
+	overflow: hidden;
+}
+
+/* Fill the space of the missing scrollbar, so the page does not jump. */
+html.bb-dialog-open body {
+	padding-right: var(--bb-scrollbar, 0);
+}
+
+.bb-offcanvas {
+	top: 0;
+	width: min(var(--bb-panel-width, 340px), 88vw);
+	height: 100dvh;
+	padding: 64px 16px 24px;
+	background: var(--bb-bar-bg, var(--base-3));
+	color: var(--bb-bar-text, var(--contrast));
+}
+
+.bb-offcanvas--right {
+	right: 0;
+	left: auto;
+}
+
+.bb-offcanvas--left {
+	right: auto;
+	left: 0;
+}
+
+.bb-offcanvas--overlay {
+	inset: 0;
+	width: 100vw;
+	font-size: 1.35em;
+	text-align: center;
+}
+
+.bb-offcanvas--overlay .bb-nav {
+	max-width: 520px;
+	margin: 0 auto;
+}
+
+.bb-offcanvas[open]:not(.bb-offcanvas--left) {
+	animation: bb-from-right 0.25s;
+}
+
+.bb-offcanvas--left[open] {
+	animation: bb-from-left 0.25s;
+}
+
+.bb-offcanvas--overlay[open]:not(.bb-offcanvas--left) {
+	animation: bb-fade 0.25s;
+}
+
+.bb-offcanvas__widgets {
+	margin-top: 24px;
+	padding: 0 14px;
+}
+
+.bb-close {
+	position: absolute;
+	z-index: 1;
+	top: 10px;
+	right: 10px;
+	font-size: 1.35rem;
+}
+
+.bb-popup {
+	width: min(var(--bb-popup-width, 560px), calc(100vw - 32px));
+	max-height: calc(100dvh - 32px);
+	border-radius: 8px;
+	background: var(--base-3);
+	box-shadow: 0 16px 60px rgba(0, 0, 0, 0.28);
+	color: var(--contrast);
+}
+
+.bb-popup__content {
+	padding: 40px;
+}
+
+.bb-popup__content > :last-child {
+	margin-bottom: 0;
+}
+
+.bb-popup--center {
+	margin: auto;
+}
+
+.bb-popup--left,
+.bb-popup--right {
+	top: 0;
+	height: 100dvh;
+	max-height: none;
+	border-radius: 0;
+}
+
+.bb-popup--right {
+	right: 0;
+	left: auto;
+}
+
+.bb-popup--bottom-left,
+.bb-popup--bottom-right,
+.bb-popup--top,
+.bb-popup--bottom {
+	position: fixed;
+	z-index: 1000;
+}
+
+.bb-popup--bottom-left,
+.bb-popup--bottom-right {
+	inset: auto 16px 16px auto;
+}
+
+.bb-popup--bottom-left {
+	inset: auto auto 16px 16px;
+}
+
+.bb-popup--top,
+.bb-popup--bottom {
+	inset: var(--bb-admin-bar, 0) 0 auto;
+	width: 100%;
+	border-radius: 0;
+}
+
+.bb-popup--bottom {
+	inset: auto 0 0;
+}
+
+.bb-popup--top .bb-popup__content,
+.bb-popup--bottom .bb-popup__content {
+	padding: 14px 64px;
+}
+
+.bb-popup[open] {
+	animation: bb-rise 0.25s;
+}
+
+@keyframes bb-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes bb-rise {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+@keyframes bb-from-right {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes bb-from-left {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+@media (max-width: 600px) {
+	.bb-popup__content {
+		padding: 48px 22px 26px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bb-offcanvas,
+	.bb-popup,
+	.bb-offcanvas::backdrop,
+	.bb-popup::backdrop {
+		animation: none !important;
+	}
+}
+
+/* ---------- Templates ---------- */
+.bb-template {
+	margin: 0;
+}
+
+.bb-template > :last-child {
+	margin-bottom: 0;
+}
+
+/* ---------- Editor only ---------- */
+.block-editor-block-list__block.bb-has-rules {
+	outline: 1px dashed var(--accent, #bf410b);
+	outline-offset: 2px;
+}
+
+/* The editor centers blocks by width, which leaves a button at the screen edge. */
+.is-root-container > .bb-button {
+	display: flex;
+	width: fit-content;
+	margin-left: max(0px, calc((100% - var(--bb-editor-column, 100%)) / 2));
+}
+
+/* The number inside a Phone block looks like text, not like a form field. */
+.bb-phone .bb-phone__input {
+	min-width: 9em;
+}

@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/accordion",
+	"title": "Accordion",
+	"category": "bizbase",
+	"description": "Questions or sections that open and close.",
+	"textdomain": "bizbase",
+	"allowedBlocks": [
+		"bizbase/accordion-item"
+	],
+	"attributes": {
+		"exclusive": {
+			"type": "boolean",
+			"default": false
+		},
+		"icon": {
+			"type": "string",
+			"default": "chevron"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"styleTargets": {
+			"itemStyles": {
+				"label": "Each item",
+				"selector": " .bb-accordion__item"
+			},
+			"titleStyles": {
+				"label": "Titles",
+				"selector": " .bb-accordion__title"
+			},
+			"openTitleStyles": {
+				"label": "Open title",
+				"selector": " .bb-accordion__item[open] > .bb-accordion__title"
+			},
+			"contentStyles": {
+				"label": "Content",
+				"selector": " .bb-accordion__content"
+			}
+		}
+	}
+}

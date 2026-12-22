@@ -1,0 +1,72 @@
+.bb-accordion__item {
+	border-bottom: 1px solid var(--base);
+}
+
+.bb-accordion__item:first-child {
+	border-top: 1px solid var(--base);
+}
+
+.bb-accordion__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 18px 0;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+
+.bb-accordion__title::-webkit-details-marker {
+	display: none;
+}
+
+.bb-accordion__title > * {
+	margin: 0;
+	font-size: inherit;
+}
+
+.bb-accordion__title:hover {
+	color: var(--accent);
+}
+
+.bb-accordion__title::after {
+	flex: none;
+	color: var(--accent);
+	transition: transform 0.2s;
+}
+
+.bb-accordion--chevron .bb-accordion__title::after {
+	content: "";
+	width: 0.5em;
+	height: 0.5em;
+	margin-right: 4px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-25%) rotate(45deg);
+}
+
+.bb-accordion--chevron [open] > .bb-accordion__title::after,
+.bb-accordion--chevron .is-open > .bb-accordion__title::after {
+	transform: translateY(25%) rotate(-135deg);
+}
+
+.bb-accordion--plus .bb-accordion__title::after {
+	content: "+";
+	font-size: 1.5em;
+	font-weight: 400;
+	line-height: 1;
+}
+
+.bb-accordion--plus [open] > .bb-accordion__title::after,
+.bb-accordion--plus .is-open > .bb-accordion__title::after {
+	content: "\2212";
+}
+
+.bb-accordion__content {
+	padding-bottom: 20px;
+}
+
+.bb-accordion__content > :last-child {
+	margin-bottom: 0;
+}

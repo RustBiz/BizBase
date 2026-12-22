@@ -1,0 +1,36 @@
+.bb-query__items {
+	display: grid;
+	grid-template-columns: repeat(var(--bb-cols), minmax(0, 1fr));
+	gap: var(--bb-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bb-query__item {
+	min-width: 0;
+}
+
+/* A single container fills its cell, so cards in a row are equally tall. */
+.bb-query__items:not(.is-packed) > .bb-query__item > .bb-container:only-child {
+	height: 100%;
+}
+
+@media (max-width: 1024px) {
+	.bb-query__items {
+		grid-template-columns: repeat(var(--bb-cols-tablet), minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 768px) {
+	.bb-query__items {
+		grid-template-columns: repeat(var(--bb-cols-mobile), minmax(0, 1fr));
+	}
+}
+
+/* Editor only. */
+.bb-query__note {
+	margin: 0 0 8px;
+	color: var(--contrast-2, #555);
+	font-size: 13px;
+}

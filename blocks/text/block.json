@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/text",
+	"title": "Text",
+	"category": "bizbase",
+	"description": "A paragraph or short text.",
+	"textdomain": "bizbase",
+	"attributes": {
+		"tagName": {
+			"type": "string",
+			"default": "p"
+		},
+		"content": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"splitting": true
+	},
+	"render": "file:./render.php"
+}

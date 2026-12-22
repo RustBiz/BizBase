@@ -1,0 +1,69 @@
+.bb-site-header {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+	box-sizing: border-box;
+	padding: 16px 20px;
+	background-color: var(--base-3);
+	background-position: center;
+	background-size: cover;
+	color: var(--contrast);
+	transition: transform 0.25s, padding 0.25s, box-shadow 0.25s, background-color 0.25s;
+}
+
+.bb-site-header > * {
+	margin-bottom: 0;
+}
+
+.bb-site-header--overlay:not(.is-stuck) {
+	position: absolute;
+	z-index: 100;
+	right: 0;
+	left: 0;
+	background-color: transparent;
+}
+
+.bb-sticky-all {
+	position: sticky;
+	z-index: 500;
+	top: var(--bb-admin-bar, 0);
+}
+
+@media (min-width: 769px) {
+	.bb-sticky-desktop {
+		position: sticky;
+		z-index: 500;
+		top: var(--bb-admin-bar, 0);
+	}
+}
+
+@media (max-width: 768px) {
+	.bb-sticky-mobile {
+		position: sticky;
+		z-index: 500;
+		top: var(--bb-admin-bar, 0);
+	}
+}
+
+/* An overlaid header takes no space, so it must be fixed to stick. */
+.bb-site-header--overlay.bb-site-header--sticky.is-stuck {
+	position: fixed;
+	right: 0;
+	left: 0;
+}
+
+.bb-site-header.is-stuck {
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.bb-site-header--shrink.is-stuck {
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+
+.bb-site-header.is-tucked {
+	transform: translateY(-110%);
+}

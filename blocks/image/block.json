@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/image",
+	"title": "Image",
+	"category": "bizbase",
+	"description": "An image from the library, a web address or a dynamic tag.",
+	"textdomain": "bizbase",
+	"attributes": {
+		"mediaId": {
+			"type": "number"
+		},
+		"src": {
+			"type": "string"
+		},
+		"alt": {
+			"type": "string"
+		},
+		"size": {
+			"type": "string",
+			"default": "large"
+		},
+		"caption": {
+			"type": "string",
+			"default": ""
+		},
+		"priority": {
+			"type": "boolean",
+			"default": false
+		},
+		"url": {
+			"type": "string"
+		},
+		"newTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"rel": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"left",
+			"center",
+			"right",
+			"wide",
+			"full"
+		]
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"styleTargets": {
+			"imageStyles": {
+				"label": "Image",
+				"selector": " img"
+			},
+			"captionStyles": {
+				"label": "Caption",
+				"selector": " figcaption"
+			}
+		}
+	}
+}

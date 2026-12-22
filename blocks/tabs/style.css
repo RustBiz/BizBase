@@ -1,0 +1,74 @@
+.bb-tabs__list {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 24px;
+	border-bottom: 1px solid var(--base);
+	overflow-x: auto;
+}
+
+.bb-tabs__tab.bb-tabs__tab {
+	flex: none;
+	margin-bottom: -1px;
+	padding: 12px 18px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	color: var(--contrast-2);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.bb-tabs__tab.bb-tabs__tab:hover {
+	color: var(--accent);
+}
+
+.bb-tabs__tab.bb-tabs__tab[aria-selected="true"] {
+	border-bottom-color: var(--accent);
+	color: var(--contrast);
+}
+
+/* The list scrolls on phones, so keep the outline inside it. */
+.bb-tabs__tab:focus-visible {
+	outline-offset: -3px;
+}
+
+.bb-tabs__panel[hidden] {
+	display: none;
+}
+
+.bb-tabs__panel > :last-child {
+	margin-bottom: 0;
+}
+
+@media (min-width: 769px) {
+	.bb-tabs--vertical {
+		display: grid;
+		grid-template-columns: minmax(160px, 1fr) 3fr;
+		gap: 0 32px;
+		align-items: start;
+	}
+
+	.bb-tabs--vertical > .bb-tabs__list {
+		flex-direction: column;
+		grid-row: 1 / span 100;
+		border-right: 1px solid var(--base);
+		border-bottom: 0;
+	}
+
+	.bb-tabs--vertical > .bb-tabs__list > .bb-tabs__tab {
+		margin: 0 -1px 0 0;
+		border-right: 3px solid transparent;
+		border-bottom: 0;
+		text-align: left;
+	}
+
+	.bb-tabs--vertical > .bb-tabs__list > .bb-tabs__tab[aria-selected="true"] {
+		border-right-color: var(--accent);
+	}
+
+	.bb-tabs--vertical > .bb-tabs__panel,
+	.bb-tabs--vertical > .bb-tabs__panels {
+		grid-column: 2;
+	}
+}

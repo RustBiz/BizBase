@@ -1,0 +1,153 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/query",
+	"title": "Query",
+	"category": "bizbase",
+	"description": "Repeat a layout for posts, terms or ACF repeater rows.",
+	"textdomain": "bizbase",
+	"attributes": {
+		"source": {
+			"type": "string",
+			"default": "posts"
+		},
+		"postType": {
+			"type": "string",
+			"default": "post"
+		},
+		"perPage": {
+			"type": "number",
+			"default": 6
+		},
+		"offset": {
+			"type": "number",
+			"default": 0
+		},
+		"orderby": {
+			"type": "string",
+			"default": "date"
+		},
+		"order": {
+			"type": "string",
+			"default": "desc"
+		},
+		"metaKey": {
+			"type": "string"
+		},
+		"include": {
+			"type": "array"
+		},
+		"exclude": {
+			"type": "array"
+		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": false
+		},
+		"terms": {
+			"type": "array"
+		},
+		"excludeTerms": {
+			"type": "array"
+		},
+		"relatedTaxonomy": {
+			"type": "string"
+		},
+		"author": {
+			"type": "string"
+		},
+		"childrenOf": {
+			"type": "string"
+		},
+		"sticky": {
+			"type": "string",
+			"default": "ignore"
+		},
+		"metaRules": {
+			"type": "array"
+		},
+		"taxonomy": {
+			"type": "string",
+			"default": "category"
+		},
+		"termsOfPost": {
+			"type": "boolean",
+			"default": false
+		},
+		"hideEmpty": {
+			"type": "boolean",
+			"default": true
+		},
+		"repeaterKey": {
+			"type": "string"
+		},
+		"repeaterFrom": {
+			"type": "string",
+			"default": "post"
+		},
+		"repeaterId": {
+			"type": "number"
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"columnsTablet": {
+			"type": "number",
+			"default": 2
+		},
+		"columnsMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"gap": {
+			"type": "number",
+			"default": 24
+		},
+		"masonry": {
+			"type": "boolean",
+			"default": false
+		},
+		"pagination": {
+			"type": "string",
+			"default": "none"
+		},
+		"moreLabel": {
+			"type": "string"
+		},
+		"emptyText": {
+			"type": "string",
+			"default": ""
+		},
+		"itemTag": {
+			"type": "string",
+			"default": "div"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"skipInner": true,
+		"styleTargets": {
+			"styles": {
+				"label": "List",
+				"selector": " > .bb-query__items"
+			},
+			"itemStyles": {
+				"label": "Each item",
+				"selector": " > .bb-query__items > .bb-query__item"
+			},
+			"paginationStyles": {
+				"label": "Page numbers and button",
+				"selector": " > .bb-pagination .page-numbers"
+			}
+		}
+	}
+}

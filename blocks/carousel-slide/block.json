@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/carousel-slide",
+	"title": "Slide",
+	"category": "bizbase",
+	"description": "One slide of a carousel.",
+	"textdomain": "bizbase",
+	"parent": [
+		"bizbase/carousel"
+	],
+	"attributes": {
+		"bgImage": {
+			"type": "string"
+		},
+		"bgOverlay": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"render": "file:./render.php"
+}

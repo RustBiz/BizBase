@@ -1,0 +1,70 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/carousel",
+	"title": "Carousel",
+	"category": "bizbase",
+	"description": "Slides that visitors can swipe.",
+	"textdomain": "bizbase",
+	"allowedBlocks": [
+		"bizbase/carousel-slide"
+	],
+	"attributes": {
+		"label": {
+			"type": "string"
+		},
+		"slides": {
+			"type": "number",
+			"default": 1
+		},
+		"slidesTablet": {
+			"type": "number",
+			"default": 1
+		},
+		"slidesMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"gap": {
+			"type": "number",
+			"default": 24
+		},
+		"arrows": {
+			"type": "boolean",
+			"default": true
+		},
+		"dots": {
+			"type": "boolean",
+			"default": true
+		},
+		"loop": {
+			"type": "boolean",
+			"default": true
+		},
+		"autoplay": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"styleTargets": {
+			"arrowStyles": {
+				"label": "Arrows",
+				"selector": " .bb-carousel__arrow"
+			},
+			"dotStyles": {
+				"label": "Dots",
+				"selector": " .bb-carousel__dot"
+			}
+		}
+	}
+}

@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/headline",
+	"title": "Headline",
+	"category": "bizbase",
+	"description": "A heading with an optional icon.",
+	"textdomain": "bizbase",
+	"attributes": {
+		"tagName": {
+			"type": "string",
+			"default": "h2"
+		},
+		"content": {
+			"type": "string",
+			"default": ""
+		},
+		"icon": {
+			"type": "string"
+		},
+		"customIcon": {
+			"type": "string"
+		},
+		"iconAfter": {
+			"type": "boolean",
+			"default": false
+		},
+		"url": {
+			"type": "string"
+		},
+		"newTab": {
+			"type": "boolean",
+			"default": false
+		},
+		"rel": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"splitting": true
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"styleTargets": {
+			"iconStyles": {
+				"label": "Icon",
+				"selector": " .bb-icon"
+			}
+		}
+	}
+}

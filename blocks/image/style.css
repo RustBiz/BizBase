@@ -1,0 +1,30 @@
+:where(.bb-image) {
+	margin: 0;
+}
+
+.bb-image img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.bb-image.aligncenter img {
+	margin: 0 auto;
+}
+
+.bb-image figcaption {
+	margin-top: 8px;
+	color: var(--contrast-2);
+	font-size: 0.875em;
+}
+
+/* Editor stand-in for an image that comes from a dynamic tag. */
+.bb-image__dynamic {
+	display: grid;
+	place-items: center;
+	min-height: 160px;
+	padding: 12px;
+	background: var(--base, #eee);
+	font-family: monospace;
+	font-size: 14px;
+}

@@ -1,0 +1,128 @@
+/* BizBase controls in the editor sidebar and on Appearance > Menus. */
+.bizbase-style-head {
+	padding: 16px;
+	border-top: 1px solid #e0e0e0;
+}
+
+.bizbase-states {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	margin-top: 8px;
+	border: 1px solid #949494;
+	border-radius: 2px;
+}
+
+.bizbase-states .components-button {
+	justify-content: center;
+}
+
+.bizbase-states .has-values::after {
+	content: "\2022";
+	margin-left: 3px;
+}
+
+.bizbase-fields {
+	display: grid;
+	gap: 12px;
+}
+
+.bizbase-fields--spacing,
+.bizbase-fields--sizing,
+.bizbase-fields--position {
+	grid-template-columns: 1fr 1fr;
+	align-items: end;
+}
+
+.bizbase-color__button {
+	gap: 8px;
+	width: 100%;
+	border: 1px solid #ddd;
+}
+
+.bizbase-color {
+	width: 100%;
+}
+
+.bizbase-rules p,
+.bizbase-attributes p {
+	margin: 0 0 8px;
+}
+
+.bizbase-rule {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 8px;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 2px;
+	background: #fff;
+}
+
+.bizbase-rule > .is-link {
+	justify-self: start;
+}
+
+.bizbase-rules__group {
+	margin: 12px 0;
+}
+
+.bizbase-rules__or {
+	font-weight: 600;
+	text-align: center;
+}
+
+.bizbase-element-panel .components-base-control,
+.bizbase-element-panel .components-toggle-control {
+	margin-bottom: 14px;
+}
+
+.bizbase-settings .components-base-control,
+.bizbase-settings .bizbase-dynamic-text,
+.bizbase-settings .components-dropdown,
+.bizbase-settings .bizbase-shapes {
+	margin-bottom: 14px;
+}
+
+.bizbase-settings .bizbase-dynamic-text .components-base-control {
+	margin-bottom: 4px;
+}
+
+.bizbase-tag-form {
+	display: grid;
+	gap: 12px;
+	min-width: 260px;
+	padding: 8px;
+}
+
+.bizbase-tag-form code {
+	word-break: break-word;
+}
+
+.bizbase-shapes__grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 4px;
+	margin-bottom: 12px;
+}
+
+.bizbase-shapes__grid .components-button {
+	justify-content: center;
+	height: 36px;
+	padding: 6px;
+	border: 1px solid #ddd;
+}
+
+.bizbase-shapes__grid svg {
+	display: block;
+	width: 22px;
+	height: 22px;
+}
+
+.bizbase-menu-rules {
+	max-width: 390px;
+	padding-top: 8px;
+}
+
+.bizbase-menu-rules .bizbase-rules {
+	margin-top: 10px;
+}

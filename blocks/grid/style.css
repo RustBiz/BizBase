@@ -1,0 +1,23 @@
+.bb-grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--bb-cols), minmax(0, 1fr));
+	gap: var(--bb-gap);
+	margin-top: 0;
+	margin-left: 0;
+	padding: 0;
+	background-position: center;
+	background-size: cover;
+}
+
+@media (max-width: 1024px) {
+	.bb-grid {
+		grid-template-columns: repeat(var(--bb-cols-tablet), minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 768px) {
+	.bb-grid {
+		grid-template-columns: repeat(var(--bb-cols-mobile), minmax(0, 1fr));
+	}
+}

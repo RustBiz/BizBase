@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bizbase/tabs",
+	"title": "Tabs",
+	"category": "bizbase",
+	"description": "Panels that share one space.",
+	"textdomain": "bizbase",
+	"allowedBlocks": [
+		"bizbase/tab-item"
+	],
+	"attributes": {
+		"vertical": {
+			"type": "boolean",
+			"default": false
+		},
+		"label": {
+			"type": "string"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"render": "file:./render.php",
+	"bizbase": {
+		"skipInner": true,
+		"styleTargets": {
+			"tabStyles": {
+				"label": "Tabs",
+				"selector": " > .bb-tabs__list > .bb-tabs__tab"
+			},
+			"activeTabStyles": {
+				"label": "Active tab",
+				"selector": " > .bb-tabs__list > .bb-tabs__tab[aria-selected=\"true\"]"
+			},
+			"panelStyles": {
+				"label": "Panels",
+				"selector": " > .bb-tabs__panel"
+			}
+		}
+	}
+}

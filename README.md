@@ -1,0 +1,17 @@
+# BizBase
+
+A child theme for [GeneratePress](https://generatepress.com) for small business and nonprofit websites, by RustBiz.
+
+It adds page-building blocks, layout options and a control panel to WordPress.
+
+## Install
+
+1. Install the GeneratePress theme.
+2. Upload BizBase under **Appearance > Themes** and activate it.
+3. Open **BizBase** in the admin menu.
+
+Requires WordPress 6.6 and PHP 7.4 or later.
+
+## License
+
+GPL-2.0-or-later

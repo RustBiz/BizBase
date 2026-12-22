@@ -1,0 +1,52 @@
+.bb-shape {
+	line-height: 0;
+	color: var(--accent);
+}
+
+.bb-shape svg {
+	display: inline-block;
+	width: 80px;
+	max-width: 100%;
+	height: auto;
+}
+
+.bb-shape--icon svg {
+	width: 40px;
+}
+
+.bb-shape--divider svg {
+	display: block;
+	width: 100%;
+	height: 80px;
+}
+
+/* Attach a divider to the edge of the container around it. */
+.bb-shape--top,
+.bb-shape--bottom {
+	position: absolute;
+	right: 0;
+	left: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+/* The extra pixel hides a hairline gap that some screens show. */
+.bb-shape--top {
+	top: -1px;
+}
+
+.bb-shape--bottom {
+	bottom: -1px;
+}
+
+.bb-shape.is-flipped-x svg {
+	transform: scaleX(-1);
+}
+
+.bb-shape.is-flipped-y svg {
+	transform: scaleY(-1);
+}
+
+.bb-shape.is-flipped-x.is-flipped-y svg {
+	transform: scale(-1);
+}

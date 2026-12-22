@@ -1,0 +1,61 @@
+.bb-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	box-sizing: border-box;
+	padding: 12px 24px;
+	border: 2px solid transparent;
+	border-radius: 5px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* ".bb-button.bb-button--x" outranks the theme's link and button colors. */
+.bb-button.bb-button--primary {
+	background-color: var(--accent);
+	color: #fff;
+}
+
+.bb-button.bb-button--primary:hover,
+.bb-button.bb-button--primary:focus {
+	background-color: var(--accent-2, var(--contrast));
+}
+
+.bb-button.bb-button--outline {
+	border-color: currentColor;
+	background-color: transparent;
+	color: var(--accent);
+}
+
+.bb-button.bb-button--outline:hover,
+.bb-button.bb-button--outline:focus {
+	border-color: var(--accent);
+	background-color: var(--accent);
+	color: #fff;
+}
+
+.bb-button.bb-button--light {
+	background-color: var(--base-3);
+	color: var(--contrast);
+}
+
+.bb-button.bb-button--light:hover,
+.bb-button.bb-button--light:focus {
+	background-color: var(--accent-3, var(--base));
+}
+
+.bb-button.bb-button--plain {
+	padding-right: 0;
+	padding-left: 0;
+	background-color: transparent;
+	color: var(--accent);
+}
+
+.bb-button.bb-button--plain:hover {
+	text-decoration: underline;
+}

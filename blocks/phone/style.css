@@ -1,0 +1,58 @@
+.bb-phone {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	color: inherit;
+	font-weight: 600;
+	line-height: 1.25;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.bb-phone:hover {
+	color: var(--accent);
+}
+
+.bb-phone .bb-icon {
+	color: var(--accent);
+	font-size: 1.25em;
+}
+
+.bb-phone__text {
+	display: grid;
+}
+
+.bb-phone__label {
+	color: var(--contrast-2);
+	font-size: 0.75em;
+	font-weight: 400;
+}
+
+/* In the GeneratePress header: after the menu on large screens. */
+@media (min-width: 769px) {
+	.bb-header-phone {
+		order: 5;
+		margin-left: 20px;
+	}
+}
+
+/* Only the icon on phones, with room for a thumb. */
+@media (max-width: 768px) {
+	.bb-phone--compact .bb-phone__text {
+		display: none;
+	}
+
+	.bb-phone--compact {
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.bb-header-phone {
+		margin-left: auto;
+	}
+
+	.bb-header-phone ~ .mobile-menu-control-wrapper {
+		margin-left: 0;
+	}
+}
