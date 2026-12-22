@@ -155,7 +155,15 @@
 				}
 			} );
 
-			Array.from( node.children ).forEach( clean );
+			// Comments, CDATA and instructions go too: HTML ends them earlier than XML
+			// does, so markup hidden inside would come alive on the page.
+			Array.from( node.childNodes ).forEach( function ( child ) {
+				if ( child.nodeType === window.Node.ELEMENT_NODE ) {
+					clean( child );
+				} else if ( child.nodeType !== window.Node.TEXT_NODE ) {
+					node.removeChild( child );
+				}
+			} );
 		}( root ) );
 
 		return new window.XMLSerializer().serializeToString( root );

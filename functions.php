@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BIZBASE_VERSION', '1.1.1' );
+define( 'BIZBASE_VERSION', '1.1.2' );
 define( 'BIZBASE_DIR', get_stylesheet_directory() );
 define( 'BIZBASE_URI', get_stylesheet_directory_uri() );
 

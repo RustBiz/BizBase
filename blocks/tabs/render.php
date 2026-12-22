@@ -24,14 +24,17 @@ $bizbase_used   = array();
 foreach ( $block->parsed_block['innerBlocks'] as $bizbase_inner ) {
 	// Empty when a display rule hides the tab.
 	$bizbase_panel = 'bizbase/tab-item' === $bizbase_inner['blockName'] ? render_block( $bizbase_inner ) : '';
-	$bizbase_title = isset( $bizbase_inner['attrs']['title'] ) ? tags_to_html( $bizbase_inner['attrs']['title'] ) : '';
+
+	// WordPress has not checked the types of these yet, so ignore anything but text.
+	$bizbase_attrs = array_filter( $bizbase_inner['attrs'], 'is_string' );
+	$bizbase_title = tags_to_html( $bizbase_attrs['title'] ?? '' );
 
 	if ( '' === $bizbase_panel || '' === trim( wp_strip_all_tags( $bizbase_title ) ) ) {
 		continue;
 	}
 
 	// The ID comes from the title, so a link such as /services/#pricing opens that tab.
-	$bizbase_slug = ! empty( $bizbase_inner['attrs']['anchor'] ) ? $bizbase_inner['attrs']['anchor'] : sanitize_title( wp_strip_all_tags( $bizbase_title ) );
+	$bizbase_slug = ! empty( $bizbase_attrs['anchor'] ) ? $bizbase_attrs['anchor'] : sanitize_title( wp_strip_all_tags( $bizbase_title ) );
 	$bizbase_slug = $bizbase_slug ? $bizbase_slug : 'tab';
 
 	if ( isset( $bizbase_used[ $bizbase_slug ] ) ) {
