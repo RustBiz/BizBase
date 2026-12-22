@@ -97,7 +97,7 @@ function render_nav( array $args ): string {
 
 	return sprintf(
 		'%1$s<nav %2$s aria-label="%3$s" data-style="%4$s">%5$s%6$s</nav>',
-		$css ? "<style>{$css}</style>" : '',
+		late_css( $css ),
 		$attributes,
 		esc_attr( $args['label'] ),
 		esc_attr( one_of( $args['style'], array( 'right', 'left', 'overlay' ) ) ),

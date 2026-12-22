@@ -40,12 +40,12 @@ final class Styles {
 			return '';
 		}
 
-		if ( preg_match( '/[;{}<>\\\\@]|\/\*|expression\s*\(|javascript:|url\s*\(/i', $value ) ) {
+		// Characters that end a rule, control characters, and functions that load files.
+		if ( preg_match( '/[;{}<>\\\\@\x00-\x1F\x7F]|\/\*|javascript:|(?:expression|url|src|image|image-set|cross-fade)\s*\(/i', $value ) ) {
 			return '';
 		}
 
-		// Unbalanced brackets or quotes would swallow the rules that follow.
-		if ( substr_count( $value, '(' ) !== substr_count( $value, ')' ) || substr_count( $value, '"' ) % 2 || substr_count( $value, "'" ) % 2 ) {
+		if ( ! self::is_balanced( $value ) ) {
 			return '';
 		}
 
@@ -69,6 +69,31 @@ final class Styles {
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Is every bracket and quote closed, in the right order? If not, the browser
+	 * would swallow the rules that follow.
+	 *
+	 * @param string $value CSS value.
+	 */
+	private static function is_balanced( string $value ): bool {
+		$open  = array();
+		$quote = '';
+
+		foreach ( str_split( $value ) as $character ) {
+			if ( $quote ) {
+				$quote = $character === $quote ? '' : $quote;
+			} elseif ( '"' === $character || "'" === $character ) {
+				$quote = $character;
+			} elseif ( '(' === $character || '[' === $character ) {
+				$open[] = '(' === $character ? ')' : ']';
+			} elseif ( ( ')' === $character || ']' === $character ) && array_pop( $open ) !== $character ) {
+				return false;
+			}
+		}
+
+		return ! $open && ! $quote;
 	}
 
 	/**

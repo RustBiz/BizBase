@@ -1,7 +1,7 @@
 /**
  * Style controls and the CSS preview in the editor, and bizbase.registerBlock().
  *
- * cleanValue() and css() repeat BizBase\Styles in /inc/core/styles.php, which
+ * cleanValue() and css() repeat BizBase\Styles in /inc/core/class-styles.php, which
  * prints the front-end CSS. Change both together.
  */
 ( function ( wp, bb ) {
@@ -16,18 +16,35 @@
 
 	/* ---------- CSS ---------- */
 
-	function count( text, character ) {
-		return text.split( character ).length - 1;
+	/**
+	 * Is every bracket and quote closed, in the right order?
+	 */
+	function isBalanced( value ) {
+		var open = [];
+		var quote = '';
+
+		return value.split( '' ).every( function ( character ) {
+			if ( quote ) {
+				quote = character === quote ? '' : quote;
+			} else if ( character === '"' || character === '\'' ) {
+				quote = character;
+			} else if ( character === '(' || character === '[' ) {
+				open.push( character === '(' ? ')' : ']' );
+			} else if ( character === ')' || character === ']' ) {
+				return open.pop() === character;
+			}
+			return true;
+		} ) && ! open.length && ! quote;
 	}
 
 	function cleanValue( value, field ) {
 		value = value === undefined || value === null ? '' : String( value ).trim();
 
-		if ( ! value || value.length > 400 || /[;{}<>\\@]|\/\*|expression\s*\(|javascript:|url\s*\(/i.test( value ) ) {
+		if ( ! value || value.length > 400 || /[;{}<>\\@\u0000-\u001F\u007F]|\/\*|javascript:|(?:expression|url|src|image|image-set|cross-fade)\s*\(/i.test( value ) ) {
 			return '';
 		}
 
-		if ( count( value, '(' ) !== count( value, ')' ) || count( value, '"' ) % 2 || count( value, '\'' ) % 2 ) {
+		if ( ! isBalanced( value ) ) {
 			return '';
 		}
 

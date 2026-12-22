@@ -31,8 +31,9 @@ function render_query( array $attributes, \WP_Block $block ): string {
 	$number = ++$count;
 	$param  = "bb-page-{$number}";
 	$paged  = 'none' !== $attributes['pagination'];
+	// The limit keeps the sums below within what PHP and the database can count.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Page number.
-	$page = $paged && isset( $_GET[ $param ] ) ? max( 1, absint( $_GET[ $param ] ) ) : 1;
+	$page = $paged && isset( $_GET[ $param ] ) ? min( 1000000, max( 1, absint( $_GET[ $param ] ) ) ) : 1;
 
 	$result = query_items( $attributes, $page );
 
@@ -151,7 +152,7 @@ function render_query_item( string $type, mixed $item, int $index, int $total, a
 function query_items( array $attributes, int $page ): array {
 	global $wp_query;
 
-	$per_page = (int) $attributes['perPage'];
+	$per_page = min( 1000, (int) $attributes['perPage'] );
 
 	switch ( $attributes['source'] ) {
 		case 'current':
@@ -213,7 +214,7 @@ function query_items( array $attributes, int $page ): array {
 function query_post_args( array $attributes, int $page ): ?array {
 	$post_type = $attributes['postType'];
 	$current   = current_post_id();
-	$per_page  = (int) $attributes['perPage'];
+	$per_page  = min( 200, (int) $attributes['perPage'] );
 
 	// Never list a private post type.
 	if ( 'any' !== $post_type && ! is_post_type_viewable( $post_type ) ) {

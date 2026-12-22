@@ -7,7 +7,7 @@
  * - The class name is a hash of those styles. Two blocks with the same styles
  *   share one class and one rule, and copying a block needs no new ID.
  * - CSS for the main content and active elements is printed in <head>. CSS for
- *   anything else (widgets, posts in a loop) is printed just before the block.
+ *   anything else (widgets, posts in a loop) goes through late_css().
  *
  * The allowed properties come from /inc/config/styles.php. The editor preview
  * repeats this logic in /assets/js/editor/styles.js. Change both together.
@@ -57,7 +57,7 @@ function print_block_css(): void {
 
 add_filter( 'render_block', __NAMESPACE__ . '\prepend_block_css', 50, 2 );
 /**
- * Print CSS in front of a block that was not covered by print_block_css().
+ * Add the CSS of a block that was not covered by print_block_css().
  *
  * @param string $html  Rendered block.
  * @param array  $block Parsed block.
@@ -75,5 +75,39 @@ function prepend_block_css( $html, array $block ): string {
 
 	$css = Styles::block_css( $block['blockName'], $block['attrs'] );
 
-	return $css ? "<style>{$css}</style>{$html}" : $html;
+	return late_css( $css ) . $html;
+}
+
+/**
+ * Add CSS that is found after <head> was sent.
+ *
+ * WordPress holds the page back and moves late styles into <head>, because a
+ * <style> tag in the body is not valid HTML. Where it does not do that (REST
+ * API, feeds, or a plugin that turned it off), the CSS is returned as a <style>
+ * tag to print in place, so that the page never shows without its styles.
+ *
+ * @param string $css CSS.
+ * @return string HTML to print, or ''.
+ */
+function late_css( string $css ): string {
+	if ( '' === $css ) {
+		return '';
+	}
+
+	$moves_to_head = did_action( 'wp_template_enhancement_output_buffer_started' )
+		&& has_action( 'wp_template_enhancement_output_buffer_started', 'wp_hoist_late_printed_styles' )
+		&& ! did_action( 'wp_print_footer_scripts' )
+		&& ! is_embed()
+		&& ! is_feed();
+
+	if ( ! $moves_to_head ) {
+		return "<style>{$css}</style>";
+	}
+
+	// No file, only inline CSS. load-more.js looks for this name.
+	wp_register_style( 'bizbase-late', false, array(), BIZBASE_VERSION );
+	wp_enqueue_style( 'bizbase-late' );
+	wp_add_inline_style( 'bizbase-late', $css );
+
+	return '';
 }

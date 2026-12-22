@@ -117,7 +117,7 @@
 
 				// CSS that the new items need and this page does not have yet.
 				page.querySelectorAll( 'head style' ).forEach( function ( style ) {
-					if ( style.id === 'bizbase-inline-css' ) {
+					if ( style.id === 'bizbase-inline-css' || style.id === 'bizbase-late-inline-css' ) {
 						document.head.appendChild( document.importNode( style, true ) ).removeAttribute( 'id' );
 					}
 				} );
