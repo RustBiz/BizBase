@@ -18,7 +18,7 @@ add_action( 'wp_footer', __NAMESPACE__ . '\print_popups', 5 );
 /**
  * Print every popup whose rules match this page.
  */
-function print_popups() {
+function print_popups(): void {
 	foreach ( active_elements( 'popup' ) as $post ) {
 		$settings = element_settings( $post->ID );
 		$html     = render_element( $post );
@@ -34,16 +34,16 @@ function print_popups() {
 
 		$attributes = html_attributes(
 			array(
-				'id'              => 'popup-' . $post->ID,
-				'class'           => 'bb-popup bb-popup--' . $settings['popupPosition'],
-				'aria-label'      => $settings['popupLabel'] ? $settings['popupLabel'] : get_the_title( $post ),
-				'data-modal'      => $is_modal ? '1' : '0',
-				'data-trigger'    => $settings['trigger'],
-				'data-delay'      => $settings['delay'],
-				'data-scroll'     => $settings['scroll'],
-				'data-frequency'  => $settings['frequency'],
-				'data-outside'    => $settings['closeOutside'] ? '1' : '0',
-				'style'           => '--bb-popup-width:' . (int) $settings['popupWidth'] . 'px',
+				'id'             => 'popup-' . $post->ID,
+				'class'          => 'bb-popup bb-popup--' . $settings['popupPosition'],
+				'aria-label'     => $settings['popupLabel'] ? $settings['popupLabel'] : get_the_title( $post ),
+				'data-modal'     => $is_modal ? '1' : '0',
+				'data-trigger'   => $settings['trigger'],
+				'data-delay'     => $settings['delay'],
+				'data-scroll'    => $settings['scroll'],
+				'data-frequency' => $settings['frequency'],
+				'data-outside'   => $settings['closeOutside'] ? '1' : '0',
+				'style'          => '--bb-popup-width:' . (int) $settings['popupWidth'] . 'px',
 			)
 		);
 

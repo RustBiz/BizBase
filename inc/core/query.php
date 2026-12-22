@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param \WP_Block $block      Block instance.
  * @return string
  */
-function render_query( $attributes, $block ) {
+function render_query( array $attributes, \WP_Block $block ): string {
 	static $count = 0;
 
 	$number = ++$count;
@@ -115,12 +115,13 @@ function render_query( $attributes, $block ) {
  * @param int    $total  Number of items.
  * @param array  $blocks Parsed inner blocks.
  */
-function render_query_item( $type, $item, $index, $total, $blocks ) {
+function render_query_item( string $type, mixed $item, int $index, int $total, array $blocks ): string {
 	Loop::push( $type, $item, $index, $total );
+
+	$previous = $GLOBALS['post'] ?? null;
 
 	if ( 'post' === $type ) {
 		// WordPress blocks and template functions read the global post.
-		$previous        = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
 		$GLOBALS['post'] = $item; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- Restored below.
 		setup_postdata( $item );
 	}
@@ -146,7 +147,7 @@ function render_query_item( $type, $item, $index, $total, $blocks ) {
  * @param int   $page       Page number.
  * @return array type, items, pages.
  */
-function query_items( $attributes, $page ) {
+function query_items( array $attributes, int $page ): array {
 	global $wp_query;
 
 	$per_page = (int) $attributes['perPage'];
@@ -165,7 +166,7 @@ function query_items( $attributes, $page ) {
 			break;
 
 		case 'repeater':
-			$items = array_filter( repeater_rows( isset( $attributes['repeaterKey'] ) ? $attributes['repeaterKey'] : '', $attributes['repeaterFrom'], isset( $attributes['repeaterId'] ) ? (int) $attributes['repeaterId'] : 0 ) );
+			$items = array_filter( repeater_rows( $attributes['repeaterKey'] ?? '', $attributes['repeaterFrom'], isset( $attributes['repeaterId'] ) ? (int) $attributes['repeaterId'] : 0 ) );
 			$type  = 'row';
 			break;
 
@@ -208,7 +209,7 @@ function query_items( $attributes, $page ) {
  * @param int   $page       Page number.
  * @return array|null Null when there is nothing to query.
  */
-function query_post_args( $attributes, $page ) {
+function query_post_args( array $attributes, int $page ): ?array {
 	$post_type = $attributes['postType'];
 	$current   = current_post_id();
 	$per_page  = (int) $attributes['perPage'];
@@ -260,9 +261,9 @@ function query_post_args( $attributes, $page ) {
 	}
 
 	// Order by a field.
-	$meta_key = isset( $attributes['metaKey'] ) ? $attributes['metaKey'] : '';
+	$meta_key = $attributes['metaKey'] ?? '';
 
-	if ( 0 === strpos( $args['orderby'], 'meta_value' ) ) {
+	if ( str_starts_with( $args['orderby'], 'meta_value' ) ) {
 		if ( ! $meta_key || is_protected_meta( $meta_key, 'post' ) ) {
 			$args['orderby'] = 'date';
 		} else {
@@ -298,7 +299,7 @@ function query_post_args( $attributes, $page ) {
 		$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery -- Chosen by the editor.
 	}
 
-	$meta_query = query_meta_args( isset( $attributes['metaRules'] ) ? $attributes['metaRules'] : array() );
+	$meta_query = query_meta_args( (array) ( $attributes['metaRules'] ?? array() ) );
 
 	if ( $meta_query ) {
 		$args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery -- Chosen by the editor.
@@ -315,10 +316,13 @@ function query_post_args( $attributes, $page ) {
  * @param int   $current    Current post ID.
  * @return array|null Null when "related" finds no shared terms.
  */
-function query_tax_args( $attributes, $current ) {
+function query_tax_args( array $attributes, int $current ): ?array {
 	$query = array();
 
-	foreach ( array( 'terms' => 'IN', 'excludeTerms' => 'NOT IN' ) as $attribute => $operator ) {
+	foreach ( array(
+		'terms'        => 'IN',
+		'excludeTerms' => 'NOT IN',
+	) as $attribute => $operator ) {
 		$groups = array();
 
 		foreach ( isset( $attributes[ $attribute ] ) ? parse_ids( $attributes[ $attribute ] ) : array() as $term_id ) {
@@ -356,25 +360,25 @@ function query_tax_args( $attributes, $current ) {
  * @param array $rules Rows of key, compare, value and type.
  * @return array
  */
-function query_meta_args( $rules ) {
+function query_meta_args( array $rules ): array {
 	$query = array();
 
-	foreach ( (array) $rules as $rule ) {
+	foreach ( $rules as $rule ) {
 		$key = is_array( $rule ) && isset( $rule['key'] ) ? trim( $rule['key'] ) : '';
 
 		if ( ! $key || is_protected_meta( $key, 'post' ) ) {
 			continue;
 		}
 
-		$compare = one_of( isset( $rule['compare'] ) ? $rule['compare'] : '=', array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ) );
+		$compare = one_of( $rule['compare'] ?? '=', array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ) );
 		$row     = array(
 			'key'     => $key,
 			'compare' => $compare,
-			'type'    => one_of( isset( $rule['type'] ) ? $rule['type'] : 'CHAR', array( 'CHAR', 'NUMERIC', 'DATE', 'DATETIME' ) ),
+			'type'    => one_of( $rule['type'] ?? 'CHAR', array( 'CHAR', 'NUMERIC', 'DATE', 'DATETIME' ) ),
 		);
 
-		if ( false === strpos( $compare, 'EXISTS' ) ) {
-			$row['value'] = tags_to_text( isset( $rule['value'] ) ? $rule['value'] : '' );
+		if ( ! str_contains( $compare, 'EXISTS' ) ) {
+			$row['value'] = tags_to_text( $rule['value'] ?? '' );
 		}
 
 		$query[] = $row;
@@ -389,7 +393,7 @@ function query_meta_args( $rules ) {
  * @param array $attributes Block attributes.
  * @return \WP_Term[]
  */
-function query_terms( $attributes ) {
+function query_terms( array $attributes ): array {
 	$taxonomy = $attributes['taxonomy'];
 
 	if ( ! is_taxonomy_viewable( $taxonomy ) ) {
@@ -426,7 +430,7 @@ function query_terms( $attributes ) {
  * @param callable $url   Gets the address of a page.
  * @param string   $id    HTML id.
  */
-function query_pagination( $page, $pages, $url, $id ) {
+function query_pagination( int $page, int $pages, callable $url, string $id ): string {
 	$links = array();
 	$gap   = false;
 

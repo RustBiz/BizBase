@@ -20,10 +20,10 @@ if ( '' === trim( $content ) ) {
 	return;
 }
 
-$bizbase_arrow = function ( $class, $label, $path ) {
+$bizbase_arrow = function ( $modifier, $label, $path ) {
 	return sprintf(
 		'<button type="button" class="bb-carousel__arrow %1$s" aria-label="%2$s" hidden><svg viewBox="0 0 24 24" aria-hidden="true" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="%3$s"/></svg></button>',
-		$class,
+		$modifier,
 		esc_attr( $label ),
 		$path
 	);

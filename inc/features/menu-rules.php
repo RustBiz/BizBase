@@ -22,7 +22,7 @@ add_filter( 'wp_get_nav_menu_items', __NAMESPACE__ . '\filter_menu_items', 20 );
  *
  * @param \WP_Post[] $items Menu items in menu order.
  */
-function filter_menu_items( $items ) {
+function filter_menu_items( $items ): mixed {
 	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! is_array( $items ) ) {
 		return $items;
 	}
@@ -49,7 +49,7 @@ add_action( 'wp_nav_menu_item_custom_fields', __NAMESPACE__ . '\menu_item_field'
  * @param int      $item_id Menu item ID.
  * @param \WP_Post $item    Menu item.
  */
-function menu_item_field( $item_id, $item ) {
+function menu_item_field( $item_id, \WP_Post $item ): void {
 	$rules = get_post_meta( $item->ID, MENU_RULES_META, true );
 
 	printf(
@@ -67,7 +67,7 @@ add_action( 'wp_update_nav_menu_item', __NAMESPACE__ . '\save_menu_item_rules', 
  * @param int $menu_id Menu ID.
  * @param int $item_id Menu item ID.
  */
-function save_menu_item_rules( $menu_id, $item_id ) {
+function save_menu_item_rules( $menu_id, int $item_id ): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked by nav-menus.php.
 	if ( ! isset( $_POST['bizbase_rules'][ $item_id ] ) || ! is_string( $_POST['bizbase_rules'][ $item_id ] ) || ! current_user_can( 'edit_theme_options' ) ) {
 		return;
@@ -89,7 +89,7 @@ add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\menu_screen_scripts' );
  *
  * @param string $screen Admin page.
  */
-function menu_screen_scripts( $screen ) {
+function menu_screen_scripts( string $screen ): void {
 	if ( 'nav-menus.php' !== $screen ) {
 		return;
 	}

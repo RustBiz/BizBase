@@ -10,12 +10,11 @@
 
 	bb.registerBlock( 'bizbase/accordion', {
 		icon: 'list-view',
+		template: [ [ 'bizbase/accordion-item' ], [ 'bizbase/accordion-item' ] ],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var set = bb.setter( props );
-			var inner = be.useInnerBlocksProps( be.useBlockProps( { className: 'bb-accordion bb-accordion--' + a.icon } ), {
-				template: [ [ 'bizbase/accordion-item' ], [ 'bizbase/accordion-item' ] ],
-			} );
+			var inner = be.useInnerBlocksProps( be.useBlockProps( { className: 'bb-accordion bb-accordion--' + a.icon } ) );
 
 			return h( wp.element.Fragment, null,
 				h( bb.SettingsPanel, { title: __( 'Accordion', 'bizbase' ) },

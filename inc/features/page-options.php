@@ -23,7 +23,7 @@ const HIDE_META = '_bizbase_hide';
  *
  * @return array Key => label.
  */
-function hideable_parts() {
+function hideable_parts(): array {
 	return array(
 		'top_bar'        => __( 'Top bar', 'bizbase' ),
 		'header'         => __( 'Header', 'bizbase' ),
@@ -42,7 +42,7 @@ function hideable_parts() {
  *
  * @return string[]
  */
-function hidden_parts() {
+function hidden_parts(): array {
 	static $hidden = null;
 
 	if ( null === $hidden ) {
@@ -59,7 +59,7 @@ function hidden_parts() {
  *
  * @param string $part Key from hideable_parts().
  */
-function is_part_hidden( $part ) {
+function is_part_hidden( string $part ): bool {
 	return in_array( $part, hidden_parts(), true );
 }
 
@@ -68,7 +68,7 @@ add_action( 'wp', __NAMESPACE__ . '\apply_hidden_parts', 50 );
  * Unhook the hidden parts. Runs after elements add their own headers and footers
  * (priority 20), so hiding the header also hides a header built with blocks.
  */
-function apply_hidden_parts() {
+function apply_hidden_parts(): void {
 	if ( is_admin() ) {
 		return;
 	}
@@ -119,7 +119,7 @@ function apply_hidden_parts() {
 /**
  * Remove the GeneratePress primary menu from every place it can appear.
  */
-function remove_primary_navigation() {
+function remove_primary_navigation(): void {
 	remove_action( 'generate_after_header', 'generate_add_navigation_after_header', 5 );
 	remove_action( 'generate_before_header', 'generate_add_navigation_before_header', 5 );
 	remove_action( 'generate_after_header_content', 'generate_add_navigation_float_right', 5 );
@@ -133,7 +133,7 @@ add_filter( 'body_class', __NAMESPACE__ . '\hidden_part_classes' );
  *
  * @param string[] $classes Body classes.
  */
-function hidden_part_classes( $classes ) {
+function hidden_part_classes( array $classes ): array {
 	foreach ( hidden_parts() as $part ) {
 		$classes[] = 'bb-no-' . sanitize_html_class( str_replace( '_', '-', $part ) );
 	}
@@ -141,16 +141,17 @@ function hidden_part_classes( $classes ) {
 	return $classes;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Checkboxes in the GeneratePress Layout box. The parent theme checks the nonce
  * and permissions before it fires generate_layout_meta_box_save.
- * ---------------------------------------------------------------------- */
+ */
 
 add_action( 'generate_layout_disable_elements_section', __NAMESPACE__ . '\page_option_checkboxes' );
 /**
  * Print the checkboxes.
  */
-function page_option_checkboxes() {
+function page_option_checkboxes(): void {
 	$hidden = (array) get_post_meta( get_the_ID(), HIDE_META, true );
 	$parts  = hideable_parts();
 
@@ -178,7 +179,7 @@ add_action( 'generate_layout_meta_box_save', __NAMESPACE__ . '\save_page_options
  *
  * @param int $post_id Post ID.
  */
-function save_page_options( $post_id ) {
+function save_page_options( int $post_id ): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked by the parent theme.
 	if ( empty( $_POST['bizbase_hide_present'] ) || wp_is_post_revision( $post_id ) ) {
 		return;

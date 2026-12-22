@@ -11,10 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Default palette and type. These are only defaults: anything saved in the
  * Customizer wins, so each client site can use its own colors without code.
- * ---------------------------------------------------------------------- */
+ */
 
 add_filter( 'generate_option_defaults', __NAMESPACE__ . '\default_options' );
 /**
@@ -22,7 +23,7 @@ add_filter( 'generate_option_defaults', __NAMESPACE__ . '\default_options' );
  *
  * @param array $defaults GeneratePress defaults.
  */
-function default_options( $defaults ) {
+function default_options( array $defaults ): array {
 	$colors = array(
 		'contrast'   => array( __( 'Contrast', 'bizbase' ), '#1c1512' ),
 		'contrast-2' => array( __( 'Contrast 2', 'bizbase' ), '#5c4a43' ),
@@ -44,11 +45,48 @@ function default_options( $defaults ) {
 	$defaults['underline_links'] = 'hover';
 
 	$defaults['typography'] = array(
-		default_type( 'all-headings', array( 'fontWeight' => '700', 'letterSpacing' => '-0.02', 'letterSpacingUnit' => 'em' ) ),
-		default_type( 'h1', array( 'fontSize' => '46', 'fontSizeMobile' => '34', 'lineHeight' => '1.1', 'lineHeightUnit' => 'em' ) ),
-		default_type( 'h2', array( 'fontSize' => '34', 'fontSizeMobile' => '27', 'lineHeight' => '1.15', 'lineHeightUnit' => 'em' ) ),
-		default_type( 'h3', array( 'fontSize' => '23', 'lineHeight' => '1.25', 'lineHeightUnit' => 'em' ) ),
-		default_type( 'archive-content-title', array( 'fontSize' => '26', 'lineHeight' => '1.2', 'lineHeightUnit' => 'em' ) ),
+		default_type(
+			'all-headings',
+			array(
+				'fontWeight'        => '700',
+				'letterSpacing'     => '-0.02',
+				'letterSpacingUnit' => 'em',
+			)
+		),
+		default_type(
+			'h1',
+			array(
+				'fontSize'       => '46',
+				'fontSizeMobile' => '34',
+				'lineHeight'     => '1.1',
+				'lineHeightUnit' => 'em',
+			)
+		),
+		default_type(
+			'h2',
+			array(
+				'fontSize'       => '34',
+				'fontSizeMobile' => '27',
+				'lineHeight'     => '1.15',
+				'lineHeightUnit' => 'em',
+			)
+		),
+		default_type(
+			'h3',
+			array(
+				'fontSize'       => '23',
+				'lineHeight'     => '1.25',
+				'lineHeightUnit' => 'em',
+			)
+		),
+		default_type(
+			'archive-content-title',
+			array(
+				'fontSize'       => '26',
+				'lineHeight'     => '1.2',
+				'lineHeightUnit' => 'em',
+			)
+		),
 		default_type( 'widget-titles', array( 'fontSize' => '20' ) ),
 		default_type( 'buttons', array( 'fontWeight' => '600' ) ),
 	);
@@ -62,8 +100,12 @@ function default_options( $defaults ) {
  * @param string $selector Selector name used by GeneratePress.
  * @param array  $values   Values that differ from empty.
  */
-function default_type( $selector, $values ) {
-	return array( 'selector' => $selector, 'module' => 'core', 'group' => 'other' ) + $values;
+function default_type( string $selector, array $values ): array {
+	return array(
+		'selector' => $selector,
+		'module'   => 'core',
+		'group'    => 'other',
+	) + $values;
 }
 
 add_filter(
@@ -90,20 +132,21 @@ add_action( 'after_switch_theme', __NAMESPACE__ . '\clear_css_cache' );
  * GeneratePress caches its CSS in an option. Clear it when values change outside
  * the Customizer.
  */
-function clear_css_cache() {
+function clear_css_cache(): void {
 	delete_option( 'generate_dynamic_css_output' );
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Background images.
- * ---------------------------------------------------------------------- */
+ */
 
 /**
  * Areas from /inc/config/settings.php and their selectors.
  *
  * @return array
  */
-function background_areas() {
+function background_areas(): array {
 	return array(
 		'body'          => 'body',
 		'header'        => '.site-header',
@@ -119,7 +162,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\background_css', 40 );
 /**
  * Print the background image rules.
  */
-function background_css() {
+function background_css(): void {
 	$css = '';
 
 	foreach ( background_areas() as $area => $selector ) {
@@ -145,9 +188,10 @@ function background_css() {
 	}
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Footer copyright.
- * ---------------------------------------------------------------------- */
+ */
 
 add_filter( 'generate_copyright', __NAMESPACE__ . '\copyright_text' );
 /**
@@ -155,7 +199,7 @@ add_filter( 'generate_copyright', __NAMESPACE__ . '\copyright_text' );
  *
  * @param string $text Default text.
  */
-function copyright_text( $text ) {
+function copyright_text( string $text ): string {
 	$custom = trim( (string) setting( 'copyright' ) );
 
 	return $custom ? do_shortcode( tags_to_html( $custom ) ) : $text;

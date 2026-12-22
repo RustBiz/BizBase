@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Tools tab. It has its own forms, so it is printed outside the settings form.
  */
-function print_tools_tab() {
+function print_tools_tab(): void {
 	$action = admin_url( 'admin-post.php' );
 	?>
 	<p><?php esc_html_e( 'Move a setup to another site: menu, blog and design settings, colors, type, spacing, role limits and elements. The phone number, image files, menus and pages are not included, so set those on the new site.', 'bizbase' ); ?></p>
@@ -42,7 +42,7 @@ add_action( 'admin_post_bizbase_export', __NAMESPACE__ . '\send_export' );
 /**
  * Send the export file.
  */
-function send_export() {
+function send_export(): never {
 	check_panel_request( 'bizbase_export' );
 
 	nocache_headers();
@@ -57,10 +57,16 @@ function send_export() {
  *
  * @return array
  */
-function export_data() {
+function export_data(): array {
 	$elements = array();
 
-	foreach ( get_posts( array( 'post_type' => ELEMENT_TYPE, 'post_status' => array( 'publish', 'draft' ), 'posts_per_page' => 500 ) ) as $post ) {
+	foreach ( get_posts(
+		array(
+			'post_type'      => ELEMENT_TYPE,
+			'post_status'    => array( 'publish', 'draft' ),
+			'posts_per_page' => 500,
+		)
+	) as $post ) {
 		$elements[] = array(
 			'title'    => $post->post_title,
 			'content'  => $post->post_content,
@@ -85,11 +91,11 @@ add_action( 'admin_post_bizbase_import', __NAMESPACE__ . '\receive_import' );
 /**
  * Read an uploaded export file.
  */
-function receive_import() {
+function receive_import(): never {
 	check_panel_request( 'bizbase_import' );
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Checked above. The path is made by PHP.
-	$path = isset( $_FILES['file']['tmp_name'] ) ? $_FILES['file']['tmp_name'] : '';
+	$path = $_FILES['file']['tmp_name'] ?? '';
 	// phpcs:ignore WordPress.WP.AlternativeFunctions -- Uploaded file.
 	$data = $path && is_uploaded_file( $path ) ? json_decode( file_get_contents( $path ), true ) : null;
 
@@ -102,7 +108,7 @@ function receive_import() {
  * @param mixed $data Decoded file.
  * @return bool False when the data is not a BizBase export.
  */
-function import_data( $data ) {
+function import_data( mixed $data ): bool {
 	if ( ! is_array( $data ) || empty( $data['bizbase'] ) ) {
 		return false;
 	}

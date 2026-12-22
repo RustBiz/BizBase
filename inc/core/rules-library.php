@@ -27,7 +27,7 @@ add_action( 'init', __NAMESPACE__ . '\register_built_in_rules', 5 );
 /**
  * Register the built-in rules.
  */
-function register_built_in_rules() {
+function register_built_in_rules(): void {
 	$page    = __( 'Page', 'bizbase' );
 	$user    = __( 'Visitor', 'bizbase' );
 	$content = __( 'Content', 'bizbase' );
@@ -437,7 +437,7 @@ function register_built_in_rules() {
 /**
  * Public post types as name => label.
  */
-function post_type_choices() {
+function post_type_choices(): array {
 	$types = get_post_types( array( 'public' => true ), 'objects' );
 	unset( $types['attachment'] );
 
@@ -447,13 +447,13 @@ function post_type_choices() {
 /**
  * Public taxonomies as name => label.
  */
-function taxonomy_choices() {
+function taxonomy_choices(): array {
 	return wp_list_pluck( get_taxonomies( array( 'public' => true ), 'objects' ), 'label' );
 }
 
 /**
  * Roles as name => label.
  */
-function role_choices() {
+function role_choices(): array {
 	return array_map( 'translate_user_role', wp_roles()->get_names() );
 }

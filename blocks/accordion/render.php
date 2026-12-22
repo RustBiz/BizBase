@@ -23,7 +23,12 @@ $bizbase_name = 'bb-accordion-' . ( ++$bizbase_count );
 // Inner blocks render first, so nested accordions already carry data-group.
 $bizbase_html = new \WP_HTML_Tag_Processor( $content );
 
-while ( $bizbase_html->next_tag( array( 'tag_name' => 'details', 'class_name' => 'bb-accordion__item' ) ) ) {
+while ( $bizbase_html->next_tag(
+	array(
+		'tag_name'   => 'details',
+		'class_name' => 'bb-accordion__item',
+	)
+) ) {
 	if ( null !== $bizbase_html->get_attribute( 'data-group' ) ) {
 		continue;
 	}

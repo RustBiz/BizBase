@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array Role => label.
  */
-function limitable_roles() {
+function limitable_roles(): array {
 	$roles = array();
 
 	foreach ( role_choices() as $role => $label ) {
@@ -35,7 +35,7 @@ function limitable_roles() {
 /**
  * Role limits tab.
  */
-function print_roles_tab() {
+function print_roles_tab(): void {
 	$admin  = get_option( 'bizbase_admin', array() );
 	$groups = blocks_by_category();
 	?>
@@ -44,7 +44,7 @@ function print_roles_tab() {
 
 	<?php foreach ( limitable_roles() as $role => $label ) : ?>
 		<?php
-		$limits = isset( $admin['roles'][ $role ] ) ? $admin['roles'][ $role ] : array();
+		$limits = $admin['roles'][ $role ] ?? array();
 		$limits = wp_parse_args(
 			$limits,
 			array(
@@ -105,7 +105,7 @@ function print_roles_tab() {
  * @param string   $label  Label.
  * @param string[] $limits Current limits.
  */
-function print_limit_checkbox( $role, $kind, $value, $label, $limits ) {
+function print_limit_checkbox( string $role, string $kind, string $value, string $label, array $limits ): void {
 	printf(
 		'<label><input type="checkbox" name="roles[%1$s][%2$s][]" value="%3$s"%5$s> %4$s</label>',
 		esc_attr( $role ),
@@ -122,7 +122,7 @@ function print_limit_checkbox( $role, $kind, $value, $label, $limits ) {
  *
  * @return array Category label => array( name => title ).
  */
-function blocks_by_category() {
+function blocks_by_category(): array {
 	$labels = wp_list_pluck( get_block_categories( get_default_block_editor_context() ), 'title', 'slug' );
 	$groups = array();
 
@@ -131,7 +131,7 @@ function blocks_by_category() {
 			continue;
 		}
 
-		$category = isset( $labels[ $type->category ] ) ? $labels[ $type->category ] : __( 'Other', 'bizbase' );
+		$category = $labels[ $type->category ] ?? __( 'Other', 'bizbase' );
 
 		$groups[ $category ][ $name ] = $type->title;
 	}
@@ -152,7 +152,7 @@ function blocks_by_category() {
 /**
  * An editor context for reading the block categories outside the editor.
  */
-function get_default_block_editor_context() {
+function get_default_block_editor_context(): \WP_Block_Editor_Context {
 	return new \WP_Block_Editor_Context( array( 'name' => 'core/edit-post' ) );
 }
 
@@ -161,7 +161,7 @@ function get_default_block_editor_context() {
  *
  * @param array $posted Unslashed form data.
  */
-function save_roles_tab( $posted ) {
+function save_roles_tab( array $posted ): void {
 	$admin = get_option( 'bizbase_admin', array() );
 	$roles = isset( $posted['roles'] ) ? (array) $posted['roles'] : array();
 	$known = array(
@@ -188,7 +188,7 @@ function save_roles_tab( $posted ) {
  * Dynamic tags tab: which options and user fields tags may read, and a list of
  * every tag.
  */
-function print_tags_tab() {
+function print_tags_tab(): void {
 	$admin  = get_option( 'bizbase_admin', array() );
 	$fields = array(
 		'allowed_options'     => __( 'More site options', 'bizbase' ),
@@ -200,7 +200,7 @@ function print_tags_tab() {
 		<?php foreach ( $fields as $key => $label ) : ?>
 			<tr>
 				<th scope="row"><label for="bizbase-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
-				<td><textarea id="bizbase-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" rows="3" class="large-text code"><?php echo esc_textarea( isset( $admin[ $key ] ) ? $admin[ $key ] : '' ); ?></textarea></td>
+				<td><textarea id="bizbase-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" rows="3" class="large-text code"><?php echo esc_textarea( $admin[ $key ] ?? '' ); ?></textarea></td>
 			</tr>
 		<?php endforeach; ?>
 	</table>
@@ -227,7 +227,7 @@ function print_tags_tab() {
  *
  * @param array $posted Unslashed form data.
  */
-function save_tags_tab( $posted ) {
+function save_tags_tab( array $posted ): void {
 	$admin = get_option( 'bizbase_admin', array() );
 
 	foreach ( array( 'allowed_options', 'allowed_user_fields' ) as $key ) {

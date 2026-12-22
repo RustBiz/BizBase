@@ -120,7 +120,7 @@
 				} ) );
 			},
 			__experimentalExpandOnFocus: true,
-			__experimentalShowHowTo: false,
+			help: '',
 		} ) );
 	}
 

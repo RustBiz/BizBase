@@ -19,10 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Data access. Every read of an option or meta value goes through here, so
  * people who can only write posts cannot use a tag to read private data.
- * ---------------------------------------------------------------------- */
+ */
 
 /**
  * Options that tags and rules may read.
@@ -31,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return string[]
  */
-function allowed_options() {
+function allowed_options(): array {
 	$defaults = array( 'blogname', 'blogdescription', 'siteurl', 'home', 'date_format', 'time_format', 'timezone_string', 'posts_per_page', 'show_on_front' );
 
 	return apply_filters( 'bizbase_allowed_options', array_merge( $defaults, admin_name_list( 'allowed_options' ) ) );
@@ -42,7 +43,7 @@ function allowed_options() {
  *
  * @return string[]
  */
-function allowed_user_fields() {
+function allowed_user_fields(): array {
 	$defaults = array( 'display_name', 'first_name', 'last_name', 'nickname', 'description', 'user_url', 'user_nicename' );
 	$blocked  = array( 'user_pass', 'user_activation_key', 'session_tokens', 'user_email', 'user_login' );
 
@@ -55,7 +56,7 @@ function allowed_user_fields() {
  * @param string $key Key inside the bizbase_admin option.
  * @return string[]
  */
-function admin_name_list( $key ) {
+function admin_name_list( string $key ): array {
 	$admin = get_option( 'bizbase_admin', array() );
 
 	return isset( $admin[ $key ] ) ? array_filter( array_map( 'trim', preg_split( '/[\s,]+/', (string) $admin[ $key ] ) ) ) : array();
@@ -66,7 +67,7 @@ function admin_name_list( $key ) {
  *
  * @param string $key Option name.
  */
-function option_value( $key ) {
+function option_value( string $key ): mixed {
 	$parts = explode( '.', (string) $key, 2 );
 
 	if ( ! in_array( $parts[0], allowed_options(), true ) ) {
@@ -85,7 +86,7 @@ function option_value( $key ) {
  * @param int    $object_id Object ID.
  * @param string $key       Meta key. Dot paths work: "photo.url".
  */
-function meta_value( $type, $object_id, $key ) {
+function meta_value( string $type, int $object_id, string $key ): mixed {
 	$parts = explode( '.', (string) $key, 2 );
 	$name  = $parts[0];
 
@@ -112,7 +113,7 @@ function meta_value( $type, $object_id, $key ) {
  * @param int    $user_id User ID.
  * @param string $key     Field name.
  */
-function user_value( $user_id, $key ) {
+function user_value( int $user_id, string $key ): mixed {
 	$parts = explode( '.', (string) $key, 2 );
 
 	if ( ! $user_id || ! $parts[0] ) {
@@ -134,7 +135,7 @@ function user_value( $user_id, $key ) {
  * @param string $from author (of the current post or author page) or current (logged in).
  * @return int
  */
-function source_user_id( $from = 'author' ) {
+function source_user_id( string $from = 'author' ): int {
 	if ( 'current' === $from || 'user' === $from ) {
 		return get_current_user_id();
 	}
@@ -152,7 +153,7 @@ function source_user_id( $from = 'author' ) {
  * @param array $options Tag options.
  * @return \WP_Post|null
  */
-function tag_post( $options ) {
+function tag_post( array $options ): ?\WP_Post {
 	$post_id = ! empty( $options['id'] ) ? absint( $options['id'] ) : current_post_id();
 
 	if ( ! $post_id ) {
@@ -173,7 +174,7 @@ function tag_post( $options ) {
  * @param array $options Tag options.
  * @return \WP_Term|null
  */
-function tag_term( $options ) {
+function tag_term( array $options ): ?\WP_Term {
 	$term = ! empty( $options['id'] ) ? get_term( absint( $options['id'] ) ) : current_term();
 
 	return $term instanceof \WP_Term ? $term : null;
@@ -184,21 +185,22 @@ function tag_term( $options ) {
  *
  * @param array  $options Tag options.
  * @param string $name    Option name.
- * @param string $default Default.
+ * @param string $fallback Returned when the option is missing.
  */
-function tag_option( $options, $name, $default = '' ) {
-	return isset( $options[ $name ] ) && is_string( $options[ $name ] ) && '' !== $options[ $name ] ? $options[ $name ] : $default;
+function tag_option( array $options, string $name, string $fallback = '' ): string {
+	return isset( $options[ $name ] ) && is_string( $options[ $name ] ) && '' !== $options[ $name ] ? $options[ $name ] : $fallback;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Definitions.
- * ---------------------------------------------------------------------- */
+ */
 
 add_action( 'init', __NAMESPACE__ . '\register_built_in_tags', 5 );
 /**
  * Register the built-in tags.
  */
-function register_built_in_tags() {
+function register_built_in_tags(): void {
 	$id      = array( 'id' => __( 'Post ID (empty for the current post)', 'bizbase' ) );
 	$term_id = array( 'id' => __( 'Term ID (empty for the current term)', 'bizbase' ) );
 	$format  = array( 'format' => __( 'Date format, such as F j, Y', 'bizbase' ) );
@@ -207,42 +209,80 @@ function register_built_in_tags() {
 	/* ---------- Site ---------- */
 
 	$site = array(
-		'site_title'    => array( __( 'Site title', 'bizbase' ), function () {
-			return get_bloginfo( 'name' );
-		} ),
-		'site_tagline'  => array( __( 'Site tagline', 'bizbase' ), function () {
-			return get_bloginfo( 'description' );
-		} ),
-		'site_url'      => array( __( 'Site address', 'bizbase' ), function () {
-			return home_url( '/' );
-		} ),
-		'site_logo_url' => array( __( 'Site logo address', 'bizbase' ), function () {
-			return (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' );
-		} ),
-		'site_phone'    => array( __( 'Site phone number', 'bizbase' ), function () {
-			return setting( 'phone' );
-		} ),
-		'current_year'  => array( __( 'Current year', 'bizbase' ), function () {
-			return wp_date( 'Y' );
-		} ),
-		'search_query'  => array( __( 'Search words', 'bizbase' ), function () {
-			return esc_html( get_search_query( false ) );
-		} ),
-		'login_url'     => array( __( 'Log in address', 'bizbase' ), function () {
-			return wp_login_url();
-		} ),
-		'logout_url'    => array( __( 'Log out address', 'bizbase' ), function () {
-			return wp_logout_url( home_url( '/' ) );
-		} ),
+		'site_title'    => array(
+			__( 'Site title', 'bizbase' ),
+			function () {
+					return get_bloginfo( 'name' );
+			},
+		),
+		'site_tagline'  => array(
+			__( 'Site tagline', 'bizbase' ),
+			function () {
+					return get_bloginfo( 'description' );
+			},
+		),
+		'site_url'      => array(
+			__( 'Site address', 'bizbase' ),
+			function () {
+					return home_url( '/' );
+			},
+		),
+		'site_logo_url' => array(
+			__( 'Site logo address', 'bizbase' ),
+			function () {
+					return (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' );
+			},
+		),
+		'site_phone'    => array(
+			__( 'Site phone number', 'bizbase' ),
+			function () {
+					return setting( 'phone' );
+			},
+		),
+		'current_year'  => array(
+			__( 'Current year', 'bizbase' ),
+			function () {
+					return wp_date( 'Y' );
+			},
+		),
+		'search_query'  => array(
+			__( 'Search words', 'bizbase' ),
+			function () {
+					return esc_html( get_search_query( false ) );
+			},
+		),
+		'login_url'     => array(
+			__( 'Log in address', 'bizbase' ),
+			function () {
+					return wp_login_url();
+			},
+		),
+		'logout_url'    => array(
+			__( 'Log out address', 'bizbase' ),
+			function () {
+					return wp_logout_url( home_url( '/' ) );
+			},
+		),
 	);
 
 	foreach ( $site as $name => $tag ) {
-		register_tag( $name, array( 'label' => $tag[0], 'group' => 'site' ), $tag[1] );
+		register_tag(
+			$name,
+			array(
+				'label' => $tag[0],
+				'group' => 'site',
+			),
+			$tag[1]
+		);
 	}
 
 	register_tag(
 		'current_date',
-		array( 'label' => __( 'Current date', 'bizbase' ), 'group' => 'site', 'options' => $format ),
+		array(
+			'label'   => __( 'Current date', 'bizbase' ),
+			'group'   => 'site',
+			'options' => $format,
+		),
 		function ( $o ) {
 			return wp_date( tag_option( $o, 'format', get_option( 'date_format' ) ) );
 		}
@@ -250,7 +290,11 @@ function register_built_in_tags() {
 
 	register_tag(
 		'option',
-		array( 'label' => __( 'Site option', 'bizbase' ), 'group' => 'site', 'options' => array( 'key' => __( 'Option name', 'bizbase' ) ) ),
+		array(
+			'label'   => __( 'Site option', 'bizbase' ),
+			'group'   => 'site',
+			'options' => array( 'key' => __( 'Option name', 'bizbase' ) ),
+		),
 		function ( $o ) {
 			return option_value( tag_option( $o, 'key' ) );
 		}
@@ -259,59 +303,123 @@ function register_built_in_tags() {
 	/* ---------- Post ---------- */
 
 	$post_tags = array(
-		'post_title'         => array( __( 'Title', 'bizbase' ), $id, function ( $post ) {
-			return get_the_title( $post );
-		} ),
-		'post_permalink'     => array( __( 'Link address', 'bizbase' ), $id, function ( $post ) {
-			return get_permalink( $post );
-		} ),
-		'post_id'            => array( __( 'ID', 'bizbase' ), array(), function ( $post ) {
-			return $post->ID;
-		} ),
-		'post_type'          => array( __( 'Content type name', 'bizbase' ), $id, function ( $post ) {
-			$type = get_post_type_object( $post->post_type );
-			return $type ? $type->labels->singular_name : '';
-		} ),
-		'post_excerpt'       => array( __( 'Excerpt', 'bizbase' ), $id + array( 'trim' => __( 'Number of words', 'bizbase' ) ), function ( $post ) {
-			return post_password_required( $post ) ? '' : get_the_excerpt( $post );
-		} ),
-		'post_date'          => array( __( 'Published date', 'bizbase' ), $id + $format, function ( $post, $o ) {
-			return get_the_date( tag_option( $o, 'format' ), $post );
-		} ),
-		'post_modified'      => array( __( 'Updated date', 'bizbase' ), $id + $format, function ( $post, $o ) {
-			return get_the_modified_date( tag_option( $o, 'format' ), $post );
-		} ),
-		'post_meta'          => array( __( 'Post meta or ACF field', 'bizbase' ), $key + $id, function ( $post, $o ) {
-			return meta_value( 'post', $post->ID, tag_option( $o, 'key' ) );
-		} ),
-		'post_author'        => array( __( 'Author name', 'bizbase' ), $id, function ( $post ) {
-			return get_the_author_meta( 'display_name', $post->post_author );
-		} ),
-		'post_author_url'    => array( __( 'Author page address', 'bizbase' ), $id, function ( $post ) {
-			return get_author_posts_url( $post->post_author );
-		} ),
-		'post_author_avatar' => array( __( 'Author photo address', 'bizbase' ), $id, function ( $post ) {
-			return get_avatar_url( $post->post_author, array( 'size' => 192 ) );
-		} ),
-		'comments_count'     => array( __( 'Number of comments', 'bizbase' ), $id, function ( $post ) {
-			return get_comments_number( $post );
-		} ),
-		'reading_time'       => array( __( 'Reading time in minutes', 'bizbase' ), $id, function ( $post ) {
-			$words = count( preg_split( '/\s+/u', wp_strip_all_tags( $post->post_content ), -1, PREG_SPLIT_NO_EMPTY ) );
-			return max( 1, (int) ceil( $words / 225 ) );
-		} ),
-		'featured_image'     => array( __( 'Featured image address', 'bizbase' ), $id + array( 'size' => __( 'Image size, such as large', 'bizbase' ) ), function ( $post, $o ) {
-			return (string) get_the_post_thumbnail_url( $post, tag_option( $o, 'size', 'full' ) );
-		} ),
-		'featured_image_alt' => array( __( 'Featured image alt text', 'bizbase' ), $id, function ( $post ) {
-			return get_post_meta( get_post_thumbnail_id( $post ), '_wp_attachment_image_alt', true );
-		} ),
+		'post_title'         => array(
+			__( 'Title', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_the_title( $post );
+			},
+		),
+		'post_permalink'     => array(
+			__( 'Link address', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_permalink( $post );
+			},
+		),
+		'post_id'            => array(
+			__( 'ID', 'bizbase' ),
+			array(),
+			function ( $post ) {
+					return $post->ID;
+			},
+		),
+		'post_type'          => array(
+			__( 'Content type name', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					$type = get_post_type_object( $post->post_type );
+					return $type ? $type->labels->singular_name : '';
+			},
+		),
+		'post_excerpt'       => array(
+			__( 'Excerpt', 'bizbase' ),
+			$id + array( 'trim' => __( 'Number of words', 'bizbase' ) ),
+			function ( $post ) {
+					return post_password_required( $post ) ? '' : get_the_excerpt( $post );
+			},
+		),
+		'post_date'          => array(
+			__( 'Published date', 'bizbase' ),
+			$id + $format,
+			function ( $post, $o ) {
+					return get_the_date( tag_option( $o, 'format' ), $post );
+			},
+		),
+		'post_modified'      => array(
+			__( 'Updated date', 'bizbase' ),
+			$id + $format,
+			function ( $post, $o ) {
+					return get_the_modified_date( tag_option( $o, 'format' ), $post );
+			},
+		),
+		'post_meta'          => array(
+			__( 'Post meta or ACF field', 'bizbase' ),
+			$key + $id,
+			function ( $post, $o ) {
+					return meta_value( 'post', $post->ID, tag_option( $o, 'key' ) );
+			},
+		),
+		'post_author'        => array(
+			__( 'Author name', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_the_author_meta( 'display_name', $post->post_author );
+			},
+		),
+		'post_author_url'    => array(
+			__( 'Author page address', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_author_posts_url( $post->post_author );
+			},
+		),
+		'post_author_avatar' => array(
+			__( 'Author photo address', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_avatar_url( $post->post_author, array( 'size' => 192 ) );
+			},
+		),
+		'comments_count'     => array(
+			__( 'Number of comments', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_comments_number( $post );
+			},
+		),
+		'reading_time'       => array(
+			__( 'Reading time in minutes', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					$words = count( preg_split( '/\s+/u', wp_strip_all_tags( $post->post_content ), -1, PREG_SPLIT_NO_EMPTY ) );
+					return max( 1, (int) ceil( $words / 225 ) );
+			},
+		),
+		'featured_image'     => array(
+			__( 'Featured image address', 'bizbase' ),
+			$id + array( 'size' => __( 'Image size, such as large', 'bizbase' ) ),
+			function ( $post, $o ) {
+					return (string) get_the_post_thumbnail_url( $post, tag_option( $o, 'size', 'full' ) );
+			},
+		),
+		'featured_image_alt' => array(
+			__( 'Featured image alt text', 'bizbase' ),
+			$id,
+			function ( $post ) {
+					return get_post_meta( get_post_thumbnail_id( $post ), '_wp_attachment_image_alt', true );
+			},
+		),
 	);
 
 	foreach ( $post_tags as $name => $tag ) {
 		register_tag(
 			$name,
-			array( 'label' => $tag[0], 'group' => 'post', 'options' => $tag[1] ),
+			array(
+				'label'   => $tag[0],
+				'group'   => 'post',
+				'options' => $tag[1],
+			),
 			function ( $o ) use ( $tag ) {
 				$post = tag_post( $o );
 				return $post ? call_user_func( $tag[2], $post, $o ) : '';
@@ -321,7 +429,11 @@ function register_built_in_tags() {
 
 	register_tag(
 		'post_content',
-		array( 'label' => __( 'Full content (use in templates)', 'bizbase' ), 'group' => 'post', 'html' => true ),
+		array(
+			'label' => __( 'Full content (use in templates)', 'bizbase' ),
+			'group' => 'post',
+			'html'  => true,
+		),
 		__NAMESPACE__ . '\tag_post_content'
 	);
 
@@ -369,7 +481,10 @@ function register_built_in_tags() {
 
 			register_tag(
 				"{$direction}_post_{$part}",
-				array( 'label' => $labels[ "{$direction}_{$part}" ], 'group' => 'post' ),
+				array(
+					'label' => $labels[ "{$direction}_{$part}" ],
+					'group' => 'post',
+				),
 				function () use ( $direction, $part ) {
 					$post = is_singular() ? get_adjacent_post( false, '', 'previous' === $direction ) : null;
 
@@ -387,7 +502,11 @@ function register_built_in_tags() {
 
 	register_tag(
 		'archive_title',
-		array( 'label' => __( 'Archive title', 'bizbase' ), 'group' => 'archive', 'options' => array( 'prefix' => array( 'no', 'yes' ) ) ),
+		array(
+			'label'   => __( 'Archive title', 'bizbase' ),
+			'group'   => 'archive',
+			'options' => array( 'prefix' => array( 'no', 'yes' ) ),
+		),
 		function ( $o ) {
 			if ( is_search() ) {
 				/* translators: %s: search words */
@@ -417,35 +536,63 @@ function register_built_in_tags() {
 
 	register_tag(
 		'archive_description',
-		array( 'label' => __( 'Archive description', 'bizbase' ), 'group' => 'archive', 'html' => true ),
+		array(
+			'label' => __( 'Archive description', 'bizbase' ),
+			'group' => 'archive',
+			'html'  => true,
+		),
 		function () {
 			return is_archive() ? get_the_archive_description() : '';
 		}
 	);
 
 	$term_tags = array(
-		'term_title'       => array( __( 'Term name', 'bizbase' ), $term_id, function ( $term ) {
-			return $term->name;
-		} ),
-		'term_description' => array( __( 'Term description', 'bizbase' ), $term_id, function ( $term ) {
-			return $term->description;
-		} ),
-		'term_url'         => array( __( 'Term address', 'bizbase' ), $term_id, function ( $term ) {
-			$url = get_term_link( $term );
-			return is_string( $url ) ? $url : '';
-		} ),
-		'term_count'       => array( __( 'Number of posts in the term', 'bizbase' ), $term_id, function ( $term ) {
-			return $term->count;
-		} ),
-		'term_meta'        => array( __( 'Term meta or ACF field', 'bizbase' ), $key + $term_id, function ( $term, $o ) {
-			return meta_value( 'term', $term->term_id, tag_option( $o, 'key' ) );
-		} ),
+		'term_title'       => array(
+			__( 'Term name', 'bizbase' ),
+			$term_id,
+			function ( $term ) {
+					return $term->name;
+			},
+		),
+		'term_description' => array(
+			__( 'Term description', 'bizbase' ),
+			$term_id,
+			function ( $term ) {
+					return $term->description;
+			},
+		),
+		'term_url'         => array(
+			__( 'Term address', 'bizbase' ),
+			$term_id,
+			function ( $term ) {
+					$url = get_term_link( $term );
+					return is_string( $url ) ? $url : '';
+			},
+		),
+		'term_count'       => array(
+			__( 'Number of posts in the term', 'bizbase' ),
+			$term_id,
+			function ( $term ) {
+					return $term->count;
+			},
+		),
+		'term_meta'        => array(
+			__( 'Term meta or ACF field', 'bizbase' ),
+			$key + $term_id,
+			function ( $term, $o ) {
+					return meta_value( 'term', $term->term_id, tag_option( $o, 'key' ) );
+			},
+		),
 	);
 
 	foreach ( $term_tags as $name => $tag ) {
 		register_tag(
 			$name,
-			array( 'label' => $tag[0], 'group' => 'archive', 'options' => $tag[1] ),
+			array(
+				'label'   => $tag[0],
+				'group'   => 'archive',
+				'options' => $tag[1],
+			),
 			function ( $o ) use ( $tag ) {
 				$term = tag_term( $o );
 				return $term ? call_user_func( $tag[2], $term, $o ) : '';
@@ -469,7 +616,10 @@ function register_built_in_tags() {
 
 	register_tag(
 		'user_name',
-		array( 'label' => __( 'Name of the logged-in visitor', 'bizbase' ), 'group' => 'user' ),
+		array(
+			'label' => __( 'Name of the logged-in visitor', 'bizbase' ),
+			'group' => 'user',
+		),
 		function () {
 			return is_user_logged_in() ? wp_get_current_user()->display_name : '';
 		}
@@ -477,7 +627,10 @@ function register_built_in_tags() {
 
 	register_tag(
 		'user_email',
-		array( 'label' => __( 'Email of the logged-in visitor', 'bizbase' ), 'group' => 'user' ),
+		array(
+			'label' => __( 'Email of the logged-in visitor', 'bizbase' ),
+			'group' => 'user',
+		),
 		function () {
 			return is_user_logged_in() ? wp_get_current_user()->user_email : '';
 		}
@@ -520,7 +673,10 @@ function register_built_in_tags() {
 
 	register_tag(
 		'loop_index',
-		array( 'label' => __( 'Position in the loop', 'bizbase' ), 'group' => 'acf' ),
+		array(
+			'label' => __( 'Position in the loop', 'bizbase' ),
+			'group' => 'acf',
+		),
 		function () {
 			$loop = Loop::current();
 			return $loop ? $loop['index'] : '';
@@ -529,7 +685,10 @@ function register_built_in_tags() {
 
 	register_tag(
 		'loop_count',
-		array( 'label' => __( 'Number of items in the loop', 'bizbase' ), 'group' => 'acf' ),
+		array(
+			'label' => __( 'Number of items in the loop', 'bizbase' ),
+			'group' => 'acf',
+		),
 		function () {
 			$loop = Loop::current();
 			return $loop ? $loop['count'] : '';
@@ -545,7 +704,7 @@ function register_built_in_tags() {
  *
  * @return string
  */
-function tag_post_content() {
+function tag_post_content(): string {
 	static $rendering = array();
 
 	$post_id = current_post_id();

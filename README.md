@@ -10,7 +10,7 @@ It adds page-building blocks, layout options and a control panel to WordPress.
 2. Upload BizBase under **Appearance > Themes** and activate it.
 3. Open **BizBase** in the admin menu.
 
-Requires WordPress 6.6 and PHP 7.4 or later.
+Requires WordPress 7.2 and PHP 8.3 or later.
 
 ## License
 

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Values are escaped by the helper that makes them.
 $bizbase_shape = $attributes['shape'];
-$bizbase_svg   = svg( $bizbase_shape, isset( $attributes['customShape'] ) ? $attributes['customShape'] : '' );
+$bizbase_svg   = svg( $bizbase_shape, $attributes['customShape'] ?? '' );
 
 if ( ! $bizbase_svg ) {
 	return;

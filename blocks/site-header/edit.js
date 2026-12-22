@@ -10,6 +10,14 @@
 
 	bb.registerBlock( 'bizbase/site-header', {
 		icon: 'table-row-before',
+		template: [
+			[ 'bizbase/headline', { tagName: 'p', content: '{{site_title}}', url: '{{site_url}}', styles: { base: { fontSize: '24', fontWeight: '700', marginBottom: '0' } } } ],
+			[ 'bizbase/container', { styles: { base: { display: 'flex', alignItems: 'center', columnGap: '20' } } }, [
+				[ 'bizbase/navigation' ],
+				[ 'bizbase/phone', { compact: true } ],
+				[ 'bizbase/button', { text: __( 'Contact us', 'bizbase' ), url: '/contact/', styles: { mobile: { display: 'none' } } } ],
+			] ],
+		],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var set = bb.setter( props );
@@ -17,16 +25,7 @@
 				className: 'bb-site-header' + ( a.contained ? ' bb-contained' : '' ),
 				style: bb.backgroundStyle( a ),
 			} );
-			var inner = be.useInnerBlocksProps( blockProps, {
-				template: [
-					[ 'bizbase/headline', { tagName: 'p', content: '{{site_title}}', url: '{{site_url}}', styles: { base: { fontSize: '24', fontWeight: '700', marginBottom: '0' } } } ],
-					[ 'bizbase/container', { styles: { base: { display: 'flex', alignItems: 'center', columnGap: '20' } } }, [
-						[ 'bizbase/navigation' ],
-						[ 'bizbase/phone', { compact: true } ],
-						[ 'bizbase/button', { text: __( 'Contact us', 'bizbase' ), url: '/contact/', styles: { mobile: { display: 'none' } } } ],
-					] ],
-				],
-			} );
+			var inner = be.useInnerBlocksProps( blockProps );
 
 			return h( wp.element.Fragment, null,
 				h( bb.SettingsPanel, { title: __( 'Header', 'bizbase' ) },

@@ -10,10 +10,11 @@
 
 	bb.registerBlock( 'bizbase/accordion-item', {
 		icon: 'minus',
+		template: [ [ 'bizbase/text' ] ],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var set = bb.setter( props );
-			var inner = be.useInnerBlocksProps( { className: 'bb-accordion__content' }, { template: [ [ 'bizbase/text' ] ], templateLock: false } );
+			var inner = be.useInnerBlocksProps( { className: 'bb-accordion__content' }, { templateLock: false } );
 
 			// Always open in the editor, so the content can be edited.
 			return h( wp.element.Fragment, null,

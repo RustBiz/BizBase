@@ -26,19 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 const TAG_PATTERN = '/\{\{\s*([a-z][a-z0-9_]*)(?:\s+([^{}]*?))?\s*\}\}/i';
 
 /**
- * Tag registry.
- */
-final class Tags {
-
-	/**
-	 * Name => definition.
-	 *
-	 * @var array[]
-	 */
-	public static $all = array();
-}
-
-/**
  * Register a dynamic tag.
  *
  * @param string   $name     Lower-case name used inside {{ }}.
@@ -46,7 +33,7 @@ final class Tags {
  *                           of choices), html (true if the value is HTML).
  * @param callable $callback Receives the options array. Returns the value.
  */
-function register_tag( $name, $args, $callback ) {
+function register_tag( string $name, array $args, callable $callback ): void {
 	Tags::$all[ $name ] = wp_parse_args(
 		$args,
 		array(
@@ -64,22 +51,22 @@ function register_tag( $name, $args, $callback ) {
  *
  * @param mixed $text Text.
  */
-function has_tags( $text ) {
-	return is_string( $text ) && false !== strpos( $text, '{{' ) && preg_match( TAG_PATTERN, $text );
+function has_tags( mixed $text ): bool {
+	return is_string( $text ) && str_contains( $text, '{{' ) && preg_match( TAG_PATTERN, $text );
 }
 
 /**
  * Split "key:price|fallback:Call us" into an array.
  *
- * @param string $string Options part of a tag.
+ * @param string $text Options part of a tag.
  */
-function parse_tag_options( $string ) {
+function parse_tag_options( string $text ): array {
 	$options = array();
 
 	// The editor may store & and quotes as entities.
-	$string = html_entity_decode( (string) $string, ENT_QUOTES, 'UTF-8' );
+	$text = html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' );
 
-	foreach ( explode( '|', $string ) as $part ) {
+	foreach ( explode( '|', $text ) as $part ) {
 		$pair = explode( ':', $part, 2 );
 		$name = strtolower( trim( $pair[0] ) );
 
@@ -96,7 +83,7 @@ function parse_tag_options( $string ) {
  *
  * @param mixed $value Value from meta or ACF.
  */
-function value_to_string( $value ) {
+function value_to_string( mixed $value ): string {
 	if ( is_bool( $value ) ) {
 		return $value ? __( 'Yes', 'bizbase' ) : '';
 	}
@@ -125,7 +112,7 @@ function value_to_string( $value ) {
 			}
 		}
 
-		return implode( ', ', array_filter( array_map( __NAMESPACE__ . '\value_to_string', $value ), 'strlen' ) );
+		return implode( ', ', array_filter( array_map( __NAMESPACE__ . '\value_to_string', $value ), fn( string $text ): bool => '' !== $text ) );
 	}
 
 	return '';
@@ -138,7 +125,7 @@ function value_to_string( $value ) {
  * @param array  $options Parsed options.
  * @return string|null Null when the tag is unknown.
  */
-function tag_value( $name, $options ) {
+function tag_value( string $name, array $options ): ?string {
 	$name = strtolower( $name );
 
 	if ( ! isset( Tags::$all[ $name ] ) ) {
@@ -176,7 +163,7 @@ function tag_value( $name, $options ) {
  *
  * @param string $to Option value.
  */
-function tag_link_url( $to ) {
+function tag_link_url( string $to ): string {
 	switch ( $to ) {
 		case 'post':
 			return current_post_id() ? get_permalink( current_post_id() ) : '';
@@ -198,12 +185,12 @@ function tag_link_url( $to ) {
  *
  * @param string $text Text with tags.
  */
-function tags_to_text( $text ) {
+function tags_to_text( string $text ): string {
 	return preg_replace_callback(
 		TAG_PATTERN,
-		function ( $match ) {
-			$value = tag_value( $match[1], parse_tag_options( isset( $match[2] ) ? $match[2] : '' ) );
-			return null === $value ? $match[0] : html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES, 'UTF-8' );
+		function ( $found ) {
+			$value = tag_value( $found[1], parse_tag_options( $found[2] ?? '' ) );
+			return null === $value ? $found[0] : html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES, 'UTF-8' );
 		},
 		(string) $text
 	);
@@ -217,17 +204,17 @@ function tags_to_text( $text ) {
  *
  * @param string $url URL with tags.
  */
-function tags_to_url( $url ) {
+function tags_to_url( string $url ): string {
 	// The editor's link field may put http:// in front of a tag.
 	$url = preg_replace( '#^https?://(?=\{\{)#i', '', trim( (string) $url ) );
 
 	$url = preg_replace_callback(
 		TAG_PATTERN,
-		function ( $match ) {
-			$value = tag_value( $match[1][0], parse_tag_options( isset( $match[2] ) ? $match[2][0] : '' ) );
+		function ( $found ) {
+			$value = tag_value( $found[1][0], parse_tag_options( isset( $found[2] ) ? $found[2][0] : '' ) );
 			$value = html_entity_decode( wp_strip_all_tags( (string) $value ), ENT_QUOTES, 'UTF-8' );
 
-			return 0 === $match[0][1] ? $value : rawurlencode( $value );
+			return 0 === $found[0][1] ? $value : rawurlencode( $value );
 		},
 		$url,
 		-1,
@@ -244,7 +231,7 @@ function tags_to_url( $url ) {
  * @param string $html HTML written in the editor.
  * @return string
  */
-function tags_to_html( $html ) {
+function tags_to_html( string $html ): string {
 	if ( ! has_tags( $html ) ) {
 		return (string) $html;
 	}
@@ -260,12 +247,12 @@ function tags_to_html( $html ) {
 		if ( '' !== $part && '<' === $part[0] ) {
 			$parts[ $i ] = preg_replace_callback(
 				'/([a-z:_-]+)\s*=\s*(["\'])(.*?)\2/is',
-				function ( $match ) {
-					$is_url = in_array( strtolower( $match[1] ), url_attributes(), true );
-					$value  = html_entity_decode( $match[3], ENT_QUOTES, 'UTF-8' );
+				function ( $found ) {
+					$is_url = in_array( strtolower( $found[1] ), url_attributes(), true );
+					$value  = html_entity_decode( $found[3], ENT_QUOTES, 'UTF-8' );
 					$value  = $is_url ? tags_to_url( $value ) : esc_attr( tags_to_text( $value ) );
 
-					return $match[1] . '="' . $value . '"';
+					return $found[1] . '="' . $value . '"';
 				},
 				$part
 			);
@@ -274,12 +261,12 @@ function tags_to_html( $html ) {
 
 		$parts[ $i ] = preg_replace_callback(
 			TAG_PATTERN,
-			function ( $match ) {
-				$options = parse_tag_options( isset( $match[2] ) ? $match[2] : '' );
-				$value   = tag_value( $match[1], $options );
+			function ( $found ) {
+				$options = parse_tag_options( $found[2] ?? '' );
+				$value   = tag_value( $found[1], $options );
 
 				if ( null === $value ) {
-					return $match[0];
+					return $found[0];
 				}
 
 				if ( '' === $value ) {
@@ -288,13 +275,13 @@ function tags_to_html( $html ) {
 
 				// Post content was already filtered by WordPress. It may hold forms
 				// and embeds that wp_kses_post() would remove.
-				if ( 'post_content' !== strtolower( $match[1] ) ) {
+				if ( 'post_content' !== strtolower( $found[1] ) ) {
 					$value = wp_kses_post( $value );
 				}
 
 				$url = ! empty( $options['link'] ) && is_string( $options['link'] ) ? tag_link_url( $options['link'] ) : '';
 
-				return $url && is_string( $url ) ? sprintf( '<a href="%s">%s</a>', esc_url( $url ), $value ) : $value;
+				return $url ? sprintf( '<a href="%s">%s</a>', esc_url( $url ), $value ) : $value;
 			},
 			$part
 		);
@@ -308,7 +295,7 @@ function tags_to_html( $html ) {
  *
  * @return string[]
  */
-function url_attributes() {
+function url_attributes(): array {
 	return array( 'href', 'src', 'action', 'formaction', 'poster', 'cite', 'data', 'background', 'ping', 'xlink:href', 'longdesc', 'manifest' );
 }
 
@@ -320,7 +307,7 @@ add_filter( 'render_block', __NAMESPACE__ . '\replace_tags_in_core_blocks', 8, 2
  * @param string $html  Rendered block.
  * @param array  $block Parsed block.
  */
-function replace_tags_in_core_blocks( $html, $block ) {
+function replace_tags_in_core_blocks( $html, array $block ): string {
 	$blocks = apply_filters( 'bizbase_tag_blocks', array( 'core/paragraph', 'core/heading', 'core/button', 'core/list-item', 'core/verse' ) );
 
 	// Blocks with inner blocks are skipped: their inner output is already final.

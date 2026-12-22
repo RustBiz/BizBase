@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="BizBase">
+	<description>WordPress coding standards, checked for PHP 8.3 and up.</description>
+
+	<file>.</file>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="8.3-"/>
+	<config name="minimum_wp_version" value="7.2"/>
+
+	<rule ref="WordPress">
+		<!-- Filter callbacks and tag callbacks share one signature, so some do not use every parameter. -->
+		<exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+	</rule>
+	<rule ref="PHPCompatibility">
+		<!-- PHP 8.6 also trims form feeds. That makes no difference to this theme. -->
+		<exclude name="PHPCompatibility.ParameterValues.NewTrimCharactersDefault"/>
+	</rule>
+	<rule ref="WordPress.WP.PostsPerPage">
+		<!-- Elements and exports are read in full on purpose. -->
+		<properties>
+			<property name="posts_per_page" value="500"/>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="bizbase"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

@@ -9,9 +9,10 @@
 
 	bb.registerBlock( 'bizbase/carousel-slide', {
 		icon: 'format-image',
+		template: [ [ 'bizbase/text' ] ],
 		edit: function ( props ) {
 			var blockProps = be.useBlockProps( { className: 'bb-carousel__slide', style: bb.backgroundStyle( props.attributes ) } );
-			var inner = be.useInnerBlocksProps( blockProps, { template: [ [ 'bizbase/text' ] ], templateLock: false } );
+			var inner = be.useInnerBlocksProps( blockProps, { templateLock: false } );
 
 			return h( wp.element.Fragment, null,
 				h( bb.BackgroundPanel, props ),

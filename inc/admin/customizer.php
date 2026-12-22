@@ -17,7 +17,7 @@ add_action( 'customize_register', __NAMESPACE__ . '\register_customizer', 1001 )
  *
  * @param \WP_Customize_Manager $manager Customizer.
  */
-function register_customizer( $manager ) {
+function register_customizer( \WP_Customize_Manager $manager ): void {
 	$manager->add_panel(
 		'bizbase',
 		array(
@@ -32,7 +32,7 @@ function register_customizer( $manager ) {
 			"bizbase_{$section_id}",
 			array(
 				'title'       => $section['title'],
-				'description' => isset( $section['description'] ) ? $section['description'] : '',
+				'description' => $section['description'] ?? '',
 				'panel'       => 'bizbase',
 			)
 		);
@@ -57,7 +57,7 @@ function register_customizer( $manager ) {
  * @param string                $key     Setting key.
  * @param array                 $field   Config row.
  */
-function add_customizer_field( $manager, $section, $key, $field ) {
+function add_customizer_field( \WP_Customize_Manager $manager, string $section, string $key, array $field ): void {
 	$id = SETTINGS_OPTION . "[{$key}]";
 
 	$manager->add_setting(
@@ -108,7 +108,7 @@ function add_customizer_field( $manager, $section, $key, $field ) {
  *
  * @param \WP_Customize_Manager $manager Customizer.
  */
-function register_spacing_controls( $manager ) {
+function register_spacing_controls( \WP_Customize_Manager $manager ): void {
 	$defaults = generate_spacing_get_defaults();
 
 	$manager->add_section(
@@ -157,7 +157,7 @@ function register_spacing_controls( $manager ) {
  *
  * @param mixed $value Raw value.
  */
-function sanitize_spacing( $value ) {
+function sanitize_spacing( mixed $value ): string {
 	return is_numeric( $value ) ? (string) absint( $value ) : '';
 }
 

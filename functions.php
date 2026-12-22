@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BIZBASE_VERSION', '1.0.0' );
+define( 'BIZBASE_VERSION', '1.1.0' );
 define( 'BIZBASE_DIR', get_stylesheet_directory() );
 define( 'BIZBASE_URI', get_stylesheet_directory_uri() );
 
@@ -40,16 +40,20 @@ define( 'BIZBASE_URI', get_stylesheet_directory_uri() );
  *
  * @return string[]
  */
-function modules() {
+function modules(): array {
 	return array(
 		// Shared engines. Features and blocks depend on these.
 		'core/helpers',
 		'core/settings',
+		'core/class-loop',
 		'core/loop',
 		'core/acf',
+		'core/class-styles',
 		'core/styles',
+		'core/class-tags',
 		'core/tags',
 		'core/tags-library',
+		'core/class-rules',
 		'core/rules',
 		'core/rules-library',
 		'core/svg',
@@ -64,6 +68,7 @@ function modules() {
 		'features/attributes',
 		'features/block-rules',
 		'features/page-options',
+		'features/class-elements-controller',
 		'features/elements',
 		'features/popups',
 		'features/phone',

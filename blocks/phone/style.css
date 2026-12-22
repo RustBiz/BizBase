@@ -22,6 +22,12 @@
 	display: grid;
 }
 
+/* Phone numbers read left to right in every language. */
+.bb-phone__number {
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
 .bb-phone__label {
 	color: var(--contrast-2);
 	font-size: 0.75em;
@@ -32,7 +38,7 @@
 @media (min-width: 769px) {
 	.bb-header-phone {
 		order: 5;
-		margin-left: 20px;
+		margin-inline-start: 20px;
 	}
 }
 
@@ -49,10 +55,10 @@
 	}
 
 	.bb-header-phone {
-		margin-left: auto;
+		margin-inline-start: auto;
 	}
 
 	.bb-header-phone ~ .mobile-menu-control-wrapper {
-		margin-left: 0;
+		margin-inline-start: 0;
 	}
 }

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Values are escaped by the helper that makes them.
 $bizbase_text = tags_to_html( $attributes['text'] );
-$bizbase_icon = icon( isset( $attributes['icon'] ) ? $attributes['icon'] : '', isset( $attributes['customIcon'] ) ? $attributes['customIcon'] : '' );
+$bizbase_icon = icon( $attributes['icon'] ?? '', $attributes['customIcon'] ?? '' );
 
 if ( '' === trim( wp_strip_all_tags( $bizbase_text ) ) && ! $bizbase_icon ) {
 	return;

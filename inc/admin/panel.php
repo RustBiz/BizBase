@@ -16,16 +16,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Tabs.
+ * Tabs. The keys of each row:
  *
- *   sections  Setting sections to show (keys from the settings config).
- *   print     Function that prints extra content.
- *   save      Function that saves it. Receives the unslashed form data.
- *   form      False when the tab has its own forms.
+ * - sections: Setting sections to show (keys from the settings config).
+ * - print: Function that prints extra content.
+ * - save: Function that saves it. Receives the unslashed form data.
+ * - form: False when the tab has its own forms.
  *
  * @return array
  */
-function panel_tabs() {
+function panel_tabs(): array {
 	return apply_filters(
 		'bizbase_panel_tabs',
 		array(
@@ -74,7 +74,7 @@ add_action( 'admin_menu', __NAMESPACE__ . '\add_panel_menu', 9 );
 /**
  * Add the menu item. Elements are listed under it (see register_element_type()).
  */
-function add_panel_menu() {
+function add_panel_menu(): void {
 	add_menu_page( __( 'BizBase', 'bizbase' ), __( 'BizBase', 'bizbase' ), 'manage_options', 'bizbase', __NAMESPACE__ . '\print_panel', 'dashicons-layout', 59 );
 	add_submenu_page( 'bizbase', __( 'BizBase control panel', 'bizbase' ), __( 'Control panel', 'bizbase' ), 'manage_options', 'bizbase' );
 }
@@ -107,14 +107,14 @@ add_action(
  *
  * @param string $tab Tab key.
  */
-function panel_url( $tab = 'overview' ) {
+function panel_url( string $tab = 'overview' ): string {
 	return admin_url( 'admin.php?page=bizbase&tab=' . $tab );
 }
 
 /**
  * Print the page.
  */
-function print_panel() {
+function print_panel(): void {
 	$tabs = panel_tabs();
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only picks what to show.
 	$current = one_of( isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '', array_keys( $tabs ) );
@@ -150,7 +150,7 @@ function print_panel() {
 				<?php
 				wp_nonce_field( 'bizbase_save' );
 
-				foreach ( isset( $tab['sections'] ) ? $tab['sections'] : array() as $section ) {
+				foreach ( $tab['sections'] ?? array() as $section ) {
 					print_settings_section( $section );
 				}
 
@@ -171,7 +171,7 @@ function print_panel() {
  *
  * @param string $section_id Section key.
  */
-function print_settings_section( $section_id ) {
+function print_settings_section( string $section_id ): void {
 	$section = config( 'settings' )[ $section_id ];
 	?>
 	<h2><?php echo esc_html( $section['title'] ); ?></h2>
@@ -202,7 +202,7 @@ function print_settings_section( $section_id ) {
  * @param array  $field Config row.
  * @param mixed  $value Current value.
  */
-function print_field( $id, $name, $field, $value ) {
+function print_field( string $id, string $name, array $field, mixed $value ): void {
 	switch ( $field['type'] ) {
 		case 'checkbox':
 			printf( '<input type="checkbox" id="%s" name="%s" value="1"%s>', esc_attr( $id ), esc_attr( $name ), checked( $value, true, false ) );
@@ -246,7 +246,7 @@ function print_field( $id, $name, $field, $value ) {
 /**
  * Overview tab: what is live on the site, and where to change it.
  */
-function print_overview_tab() {
+function print_overview_tab(): void {
 	$counts = array_fill_keys( array_keys( element_types() ), 0 );
 
 	foreach ( all_elements() as $post ) {
@@ -302,7 +302,7 @@ function print_overview_tab() {
 /**
  * Spacing tab. Saves to the parent theme's option, like the Customizer section.
  */
-function print_spacing_tab() {
+function print_spacing_tab(): void {
 	$values = wp_parse_args( get_option( 'generate_spacing_settings', array() ), generate_spacing_get_defaults() );
 	?>
 	<p><?php esc_html_e( 'All values are in pixels unless marked with %.', 'bizbase' ); ?></p>
@@ -321,7 +321,7 @@ function print_spacing_tab() {
  *
  * @param array $posted Unslashed form data.
  */
-function save_spacing_tab( $posted ) {
+function save_spacing_tab( array $posted ): void {
 	$saved = (array) get_option( 'generate_spacing_settings', array() );
 
 	foreach ( array_keys( config( 'spacing' ) ) as $key ) {
@@ -338,7 +338,7 @@ function save_spacing_tab( $posted ) {
  *
  * @param string $action Nonce action.
  */
-function check_panel_request( $action ) {
+function check_panel_request( string $action ): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'bizbase' ), 403 );
 	}
@@ -352,7 +352,7 @@ function check_panel_request( $action ) {
  * @param string $tab    Tab key.
  * @param string $notice Key from print_panel().
  */
-function panel_redirect( $tab, $notice ) {
+function panel_redirect( string $tab, string $notice ): never {
 	wp_safe_redirect( panel_url( $tab ) . '&notice=' . $notice );
 	exit;
 }
@@ -361,12 +361,12 @@ add_action( 'admin_post_bizbase_save', __NAMESPACE__ . '\save_panel' );
 /**
  * Save the tab that was submitted.
  */
-function save_panel() {
+function save_panel(): never {
 	check_panel_request( 'bizbase_save' );
 
 	$posted = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked above.
 	$tabs   = panel_tabs();
-	$key    = one_of( isset( $posted['tab'] ) ? $posted['tab'] : '', array_keys( $tabs ) );
+	$key    = one_of( $posted['tab'] ?? '', array_keys( $tabs ) );
 	$tab    = $tabs[ $key ];
 
 	if ( ! empty( $tab['sections'] ) ) {
@@ -375,7 +375,7 @@ function save_panel() {
 		foreach ( $tab['sections'] as $section ) {
 			foreach ( config( 'settings' )[ $section ]['fields'] as $name => $field ) {
 				// An unticked checkbox is not in the form data.
-				$value          = isset( $posted['settings'][ $name ] ) ? $posted['settings'][ $name ] : '';
+				$value          = $posted['settings'][ $name ] ?? '';
 				$saved[ $name ] = sanitize_setting( $value, $field );
 			}
 		}

@@ -1,0 +1,3 @@
+# Not needed on a live site.
+phpcs.xml.dist export-ignore
+.gitattributes export-ignore

@@ -19,7 +19,7 @@ const SETTINGS_OPTION = 'bizbase_settings';
  * @param string $key Setting key from /inc/config/settings.php.
  * @return mixed
  */
-function setting( $key ) {
+function setting( string $key ): mixed {
 	$saved = get_option( SETTINGS_OPTION, array() );
 
 	if ( is_array( $saved ) && isset( $saved[ $key ] ) ) {
@@ -36,7 +36,7 @@ function setting( $key ) {
  *
  * @return array
  */
-function setting_fields() {
+function setting_fields(): array {
 	$fields = array();
 
 	foreach ( config( 'settings' ) as $section ) {
@@ -52,7 +52,7 @@ function setting_fields() {
  * @param mixed $value Raw value.
  * @param array $field Config row.
  */
-function sanitize_setting( $value, $field ) {
+function sanitize_setting( mixed $value, array $field ): mixed {
 	if ( ! is_scalar( $value ) && null !== $value ) {
 		return $field['default'];
 	}
@@ -74,15 +74,15 @@ function sanitize_setting( $value, $field ) {
 			return one_of( (string) $value, array_map( 'strval', array_keys( $field['choices'] ) ), (string) $field['default'] );
 
 		case 'color':
-			return (string) sanitize_hex_color( $value );
+			return (string) sanitize_hex_color( (string) $value );
 
 		case 'image':
-			return esc_url_raw( $value );
+			return esc_url_raw( (string) $value );
 
 		case 'textarea':
-			return wp_kses_post( $value );
+			return wp_kses_post( (string) $value );
 
 		default:
-			return sanitize_text_field( $value );
+			return sanitize_text_field( (string) $value );
 	}
 }

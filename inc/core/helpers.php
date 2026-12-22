@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $name File name without extension. Filter: bizbase_config_{name}.
  * @return array
  */
-function config( $name ) {
+function config( string $name ): array {
 	static $cache = array();
 
 	if ( isset( $cache[ $name ] ) ) {
@@ -41,7 +41,7 @@ function config( $name ) {
  * @param array $allowed  Allowed values.
  * @param mixed $fallback Returned when not allowed. Defaults to the first allowed value.
  */
-function one_of( $value, $allowed, $fallback = null ) {
+function one_of( mixed $value, array $allowed, mixed $fallback = null ): mixed {
 	if ( in_array( $value, $allowed, true ) ) {
 		return $value;
 	}
@@ -56,7 +56,7 @@ function one_of( $value, $allowed, $fallback = null ) {
  * @param string $path Dot path.
  * @return mixed|null
  */
-function array_path( $data, $path ) {
+function array_path( mixed $data, string $path ): mixed {
 	foreach ( explode( '.', (string) $path ) as $key ) {
 		if ( is_object( $data ) ) {
 			$data = get_object_vars( $data );
@@ -78,7 +78,7 @@ function array_path( $data, $path ) {
  *
  * @param int $post_id Post ID.
  */
-function can_read_post( $post_id ) {
+function can_read_post( int $post_id ): bool {
 	$post = get_post( $post_id );
 
 	if ( ! $post || post_password_required( $post ) ) {
@@ -95,7 +95,7 @@ function can_read_post( $post_id ) {
  * @param mixed $value Stored value.
  * @return int[]
  */
-function parse_ids( $value ) {
+function parse_ids( mixed $value ): array {
 	if ( is_string( $value ) && ! preg_match( '/^\d+:/', $value ) ) {
 		$value = explode( ',', $value );
 	}
@@ -109,7 +109,7 @@ function parse_ids( $value ) {
  * @param array $attributes Name => value. Null and false are skipped.
  * @return string Starts with a space when not empty.
  */
-function html_attributes( $attributes ) {
+function html_attributes( array $attributes ): string {
 	$html = '';
 
 	foreach ( $attributes as $name => $value ) {

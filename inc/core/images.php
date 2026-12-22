@@ -18,11 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param array $attributes Block attributes: mediaId, src, alt, size, priority.
  * @return string
  */
-function image_html( $attributes ) {
+function image_html( array $attributes ): string {
 	$src      = isset( $attributes['src'] ) ? trim( $attributes['src'] ) : '';
 	$alt      = isset( $attributes['alt'] ) ? tags_to_text( $attributes['alt'] ) : '';
 	$media_id = has_tags( $src ) ? tag_attachment_id( $src ) : ( isset( $attributes['mediaId'] ) ? (int) $attributes['mediaId'] : 0 );
-	$loading  = $attributes['priority'] ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' );
+	$loading  = $attributes['priority'] ? array(
+		'loading'       => 'eager',
+		'fetchpriority' => 'high',
+	) : array( 'loading' => 'lazy' );
 
 	if ( $media_id && wp_attachment_is_image( $media_id ) ) {
 		// Without alt text on the block, WordPress uses the one from the library.
@@ -52,13 +55,13 @@ function image_html( $attributes ) {
  * @param string $src A single dynamic tag.
  * @return int Attachment ID or 0.
  */
-function tag_attachment_id( $src ) {
+function tag_attachment_id( string $src ): int {
 	if ( ! preg_match( TAG_PATTERN, $src, $match ) || trim( $src ) !== $match[0] ) {
 		return 0;
 	}
 
 	$name    = strtolower( $match[1] );
-	$options = parse_tag_options( isset( $match[2] ) ? $match[2] : '' );
+	$options = parse_tag_options( $match[2] ?? '' );
 
 	if ( 'featured_image' === $name ) {
 		$post = tag_post( $options );
@@ -77,7 +80,7 @@ function tag_attachment_id( $src ) {
 	$value = call_user_func( Tags::$all[ $name ]['callback'], $options );
 
 	if ( is_array( $value ) ) {
-		$value = isset( $value['ID'] ) ? $value['ID'] : ( isset( $value['id'] ) ? $value['id'] : 0 );
+		$value = $value['ID'] ?? ( $value['id'] ?? 0 );
 	}
 
 	return is_numeric( $value ) ? (int) $value : 0;

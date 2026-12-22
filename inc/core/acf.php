@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Is ACF available?
  */
-function has_acf() {
+function has_acf(): bool {
 	return function_exists( 'get_field' ) && function_exists( 'get_field_object' );
 }
 
@@ -25,15 +25,15 @@ function has_acf() {
  * Read an ACF field. Password fields are never returned.
  *
  * @param string     $key    Field name.
- * @param int|string $object Post ID, "option", "term_12" or "user_3".
+ * @param int|string $source Post ID, "option", "term_12" or "user_3".
  * @return mixed|null Null when the field does not exist.
  */
-function acf_value( $key, $object ) {
-	if ( ! has_acf() || ! $key || ! $object ) {
+function acf_value( string $key, int|string|null $source ): mixed {
+	if ( ! has_acf() || ! $key || ! $source ) {
 		return null;
 	}
 
-	$field = get_field_object( $key, $object );
+	$field = get_field_object( $key, $source );
 
 	if ( ! $field || 'password' === $field['type'] ) {
 		return null;
@@ -44,9 +44,9 @@ function acf_value( $key, $object ) {
 	 *
 	 * @param bool       $allow  Whether to allow the field.
 	 * @param array      $field  ACF field array.
-	 * @param int|string $object Where the field is read from.
+	 * @param int|string $source Where the field is read from.
 	 */
-	if ( ! apply_filters( 'bizbase_allow_acf_field', true, $field, $object ) ) {
+	if ( ! apply_filters( 'bizbase_allow_acf_field', true, $field, $source ) ) {
 		return null;
 	}
 
@@ -65,7 +65,7 @@ function acf_value( $key, $object ) {
  * @param int    $id   Optional ID of a post or term.
  * @return int|string|null
  */
-function acf_object( $from, $id = 0 ) {
+function acf_object( string $from, int $id = 0 ): int|string|null {
 	switch ( $from ) {
 		case 'option':
 			return 'option';
@@ -98,7 +98,7 @@ function acf_object( $from, $id = 0 ) {
  * @param int    $id   Optional object ID.
  * @return array[] A list of rows. Simple values are wrapped as array( 'value' => ... ).
  */
-function repeater_rows( $key, $from = 'post', $id = 0 ) {
+function repeater_rows( string $key, string $from = 'post', int $id = 0 ): array {
 	$rows = null;
 	$loop = Loop::current( 'row' );
 

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Is the main query a list of blog posts? Shops and other plugin archives are left alone.
  */
-function is_blog_list() {
+function is_blog_list(): bool {
 	$is_list = is_home() || is_category() || is_tag() || is_author() || is_date() || is_search();
 
 	return (bool) apply_filters( 'bizbase_is_blog_list', $is_list );
@@ -27,7 +27,7 @@ add_action( 'generate_before_loop', __NAMESPACE__ . '\open_blog_grid', 90 );
 /**
  * Open the wrapper around the posts.
  */
-function open_blog_grid() {
+function open_blog_grid(): void {
 	if ( ! is_blog_list() ) {
 		return;
 	}
@@ -72,7 +72,7 @@ add_action( 'generate_after_loop', __NAMESPACE__ . '\close_blog_grid', 1 );
 /**
  * Close the wrapper before the page numbers.
  */
-function close_blog_grid() {
+function close_blog_grid(): void {
 	if ( is_blog_list() ) {
 		echo '</div>';
 	}
@@ -81,7 +81,7 @@ function close_blog_grid() {
 /**
  * Address of the next page of the main query, or ''.
  */
-function next_page_url() {
+function next_page_url(): string {
 	global $wp_query;
 
 	$page = max( 1, (int) get_query_var( 'paged' ) );
@@ -93,7 +93,7 @@ add_action( 'wp', __NAMESPACE__ . '\place_blog_parts', 30 );
 /**
  * Featured image position and size, and which post details show.
  */
-function place_blog_parts() {
+function place_blog_parts(): void {
 	if ( is_admin() || ! is_blog_list() ) {
 		return;
 	}
@@ -136,6 +136,6 @@ add_filter( 'excerpt_length', __NAMESPACE__ . '\blog_excerpt_length', 20 );
  *
  * @param int $length Words.
  */
-function blog_excerpt_length( $length ) {
+function blog_excerpt_length( $length ): int {
 	return ! is_admin() && is_blog_list() && '' !== setting( 'blog_excerpt' ) ? (int) setting( 'blog_excerpt' ) : $length;
 }

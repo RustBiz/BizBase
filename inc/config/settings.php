@@ -15,17 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Short builders, so each setting below is one readable row.
-$bizbase_select = function ( $label, $choices, $default, $description = '' ) {
-	return compact( 'label', 'choices', 'default', 'description' ) + array( 'type' => 'select' );
+$bizbase_select = function ( $label, $choices, $standard, $description = '' ) {
+	return compact( 'label', 'choices', 'description' ) + array( 'default' => $standard ) + array( 'type' => 'select' );
 };
-$bizbase_check  = function ( $label, $default, $description = '' ) {
-	return compact( 'label', 'default', 'description' ) + array( 'type' => 'checkbox' );
+$bizbase_check  = function ( $label, $standard, $description = '' ) {
+	return compact( 'label', 'description' ) + array( 'default' => $standard ) + array( 'type' => 'checkbox' );
 };
-$bizbase_number = function ( $label, $min, $max, $default ) {
-	return compact( 'label', 'min', 'max', 'default' ) + array( 'type' => 'number' );
+$bizbase_number = function ( $label, $min, $max, $standard ) {
+	return compact( 'label', 'min', 'max' ) + array( 'default' => $standard ) + array( 'type' => 'number' );
 };
-$bizbase_field  = function ( $type, $label, $description = '', $default = '' ) {
-	return compact( 'type', 'label', 'description', 'default' );
+$bizbase_field  = function ( $type, $label, $description = '', $standard = '' ) {
+	return compact( 'type', 'label', 'description' ) + array( 'default' => $standard );
 };
 
 $bizbase_screens = array(
@@ -138,8 +138,25 @@ $bizbase_sections = array(
 		'title'       => __( 'Blog Layout', 'bizbase' ),
 		'description' => __( 'Applies to the blog, categories, tags, authors, dates and search results.', 'bizbase' ),
 		'fields'      => array(
-			'blog_columns'        => $bizbase_select( __( 'Columns', 'bizbase' ), array( '1' => '1', '2' => '2', '3' => '3', '4' => '4' ), '1' ),
-			'blog_columns_tablet' => $bizbase_select( __( 'Columns on tablets', 'bizbase' ), array( '1' => '1', '2' => '2', '3' => '3' ), '2' ),
+			'blog_columns'        => $bizbase_select(
+				__( 'Columns', 'bizbase' ),
+				array(
+					'1' => '1',
+					'2' => '2',
+					'3' => '3',
+					'4' => '4',
+				),
+				'1'
+			),
+			'blog_columns_tablet' => $bizbase_select(
+				__( 'Columns on tablets', 'bizbase' ),
+				array(
+					'1' => '1',
+					'2' => '2',
+					'3' => '3',
+				),
+				'2'
+			),
 			'blog_gap'            => $bizbase_number( __( 'Space between posts (px)', 'bizbase' ), 0, 200, 30 ),
 			'blog_masonry'        => $bizbase_check( __( 'Masonry', 'bizbase' ), false, __( 'Packs posts of different heights together. Needs 2 or more columns.', 'bizbase' ) ),
 			'blog_featured_first' => $bizbase_check( __( 'Make the first post full width', 'bizbase' ), false ),

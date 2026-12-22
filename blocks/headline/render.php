@@ -24,7 +24,7 @@ if ( '' === trim( wp_strip_all_tags( $bizbase_text ) ) ) {
 }
 
 $bizbase_tag  = one_of( $attributes['tagName'], array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div' ), 'h2' );
-$bizbase_icon = icon( isset( $attributes['icon'] ) ? $attributes['icon'] : '', isset( $attributes['customIcon'] ) ? $attributes['customIcon'] : '' );
+$bizbase_icon = icon( $attributes['icon'] ?? '', $attributes['customIcon'] ?? '' );
 $bizbase_link = link_attributes( $attributes );
 
 if ( $bizbase_link ) {

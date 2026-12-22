@@ -12,11 +12,11 @@
 
 	bb.registerBlock( 'bizbase/carousel', {
 		icon: 'images-alt2',
+		template: [ [ 'bizbase/carousel-slide' ], [ 'bizbase/carousel-slide' ] ],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var set = bb.setter( props );
 			var inner = be.useInnerBlocksProps( { className: 'bb-carousel__track' }, {
-				template: [ [ 'bizbase/carousel-slide' ], [ 'bizbase/carousel-slide' ] ],
 				orientation: 'horizontal',
 			} );
 

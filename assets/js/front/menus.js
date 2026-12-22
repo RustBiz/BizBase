@@ -97,13 +97,16 @@
 	}
 
 	/**
-	 * Open to the left when there is no room on the right.
+	 * Open the other way when a sub-menu would leave the screen.
 	 */
 	function keepOnScreen( item, submenu ) {
-		item.classList.remove( 'opens-left' );
+		var box;
 
-		if ( submenu.getBoundingClientRect().right > root.clientWidth ) {
-			item.classList.add( 'opens-left' );
+		item.classList.remove( 'opens-back' );
+		box = submenu.getBoundingClientRect();
+
+		if ( box.right > root.clientWidth || box.left < 0 ) {
+			item.classList.add( 'opens-back' );
 		}
 	}
 

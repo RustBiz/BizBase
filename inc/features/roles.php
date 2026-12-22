@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array Key => label. The style group keys match /inc/config/styles.php.
  */
-function limitable_settings() {
+function limitable_settings(): array {
 	$settings = array();
 
 	foreach ( config( 'styles' ) as $key => $group ) {
@@ -48,7 +48,7 @@ function limitable_settings() {
  * @param string $kind blocks or settings.
  * @return string[]
  */
-function user_limits( $kind ) {
+function user_limits( string $kind ): array {
 	$user = wp_get_current_user();
 
 	if ( ! $user->exists() || current_user_can( 'manage_options' ) ) {
@@ -72,7 +72,7 @@ add_filter( 'allowed_block_types_all', __NAMESPACE__ . '\limit_blocks', 20 );
  *
  * @param bool|string[] $allowed All blocks (true) or a list of names.
  */
-function limit_blocks( $allowed ) {
+function limit_blocks( bool|array $allowed ): bool|array {
 	$limits = user_limits( 'blocks' );
 
 	if ( ! $limits || false === $allowed ) {
@@ -93,7 +93,7 @@ add_filter( 'block_editor_settings_all', __NAMESPACE__ . '\limit_editor_settings
  *
  * @param array $settings Editor settings.
  */
-function limit_editor_settings( $settings ) {
+function limit_editor_settings( array $settings ): array {
 	$limits = user_limits( 'settings' );
 
 	if ( in_array( 'code_editor', $limits, true ) ) {
@@ -149,9 +149,9 @@ function limit_editor_settings( $settings ) {
 	}
 
 	if ( in_array( 'typography', $limits, true ) ) {
-		$settings['disableCustomFontSizes']  = true;
-		$settings['enableCustomLineHeight']  = false;
-		$settings['fontSizes']               = array();
+		$settings['disableCustomFontSizes'] = true;
+		$settings['enableCustomLineHeight'] = false;
+		$settings['fontSizes']              = array();
 	}
 
 	return $settings;

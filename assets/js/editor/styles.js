@@ -233,7 +233,8 @@
 	 * block.json through PHP.
 	 *
 	 * @param {string} name     Block name.
-	 * @param {Object} settings edit( props ), icon, and optionally save( props ).
+	 * @param {Object} settings edit( props ), icon, and optionally save( props ) and
+	 *                          template (the inner blocks a new block starts with).
 	 *
 	 * Blocks are rendered by PHP. save() only stores plain HTML, so the text is
 	 * still there if the site changes to another theme.

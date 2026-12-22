@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array
  */
-function svg_allowed() {
+function svg_allowed(): array {
 	$shape = array_fill_keys( array( 'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'fill', 'fill-rule', 'clip-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-opacity', 'opacity', 'transform', 'offset', 'stop-color', 'stop-opacity', 'gradientunits', 'gradienttransform', 'id' ), true );
 	$tags  = array_fill_keys( array( 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'title' ), $shape );
 
@@ -32,7 +32,7 @@ function svg_allowed() {
  * @param string $name   Key from the shapes config, or "custom".
  * @param string $custom Custom SVG markup.
  */
-function svg( $name, $custom = '' ) {
+function svg( string $name, string $custom = '' ): string {
 	if ( 'custom' === $name ) {
 		// wp_kses() removes script tags but keeps the text inside them.
 		$custom = preg_replace( '#<(script|style|foreignObject)\b.*?</\1>#is', '', (string) $custom );
@@ -41,6 +41,13 @@ function svg( $name, $custom = '' ) {
 		$shapes = config( 'shapes' );
 		$svg    = isset( $shapes[ $name ] ) ? $shapes[ $name ]['svg'] : '';
 	}
+
+	// WordPress 7.2 lower-cases attribute names, but SVG names are case-sensitive.
+	$svg = str_ireplace(
+		array( ' viewbox=', ' preserveaspectratio=', ' gradientunits=', ' gradienttransform=' ),
+		array( ' viewBox=', ' preserveAspectRatio=', ' gradientUnits=', ' gradientTransform=' ),
+		$svg
+	);
 
 	return $svg ? preg_replace( '/<svg\b/i', '<svg aria-hidden="true" focusable="false"', $svg, 1 ) : '';
 }
@@ -51,7 +58,7 @@ function svg( $name, $custom = '' ) {
  * @param string $name   Icon name.
  * @param string $custom Custom SVG markup.
  */
-function icon( $name, $custom = '' ) {
+function icon( string $name, string $custom = '' ): string {
 	$svg = $name ? svg( $name, $custom ) : '';
 
 	return $svg ? '<span class="bb-icon">' . $svg . '</span>' : '';

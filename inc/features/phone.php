@@ -25,10 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $number Number as typed.
  * @return string '' when there are no digits.
  */
-function phone_link( $number ) {
+function phone_link( string $number ): string {
 	$parts  = preg_split( '/\s*(?:;ext=|\bextension\b|\bext\b\.?|(?<=\d)\s*x)\s*/i', trim( (string) $number ), 2 );
 	$digits = strtr( strtolower( $parts[0] ), 'abcdefghijklmnopqrstuvwxyz', '22233344455566677778889999' );
-	$plus   = 0 === strpos( $digits, '+' ) ? '+' : '';
+	$plus   = str_starts_with( $digits, '+' ) ? '+' : '';
 	$digits = preg_replace( '/\D/', '', $digits );
 	$ext    = isset( $parts[1] ) ? preg_replace( '/\D/', '', $parts[1] ) : '';
 
@@ -42,7 +42,7 @@ function phone_link( $number ) {
  *                    attributes (full attribute string for the link).
  * @return string '' without a number.
  */
-function render_phone( $args ) {
+function render_phone( array $args ): string {
 	$number = trim( tags_to_text( $args['number'] ) );
 	$link   = phone_link( $number );
 
@@ -71,7 +71,7 @@ add_action( 'generate_after_header_content', __NAMESPACE__ . '\print_header_phon
  * Show the number in the GeneratePress header. Printed before the menu; CSS moves
  * it after the menu on large screens.
  */
-function print_header_phone() {
+function print_header_phone(): void {
 	if ( ! setting( 'phone_header' ) || ! setting( 'phone' ) ) {
 		return;
 	}
@@ -89,11 +89,12 @@ function print_header_phone() {
 	);
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Editing the site number in the block editor. The editor reads and saves it
  * through the WordPress settings API, which only administrators can use. The
  * value itself stays in our settings option.
- * ---------------------------------------------------------------------- */
+ */
 
 add_action(
 	'init',

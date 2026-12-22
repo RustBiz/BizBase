@@ -18,13 +18,22 @@ add_action( 'init', __NAMESPACE__ . '\register_assets' );
 /**
  * Register shared files.
  */
-function register_assets() {
+function register_assets(): void {
 	list( $url, $version ) = asset( 'assets/css/bizbase.css' );
 	wp_register_style( 'bizbase', $url, array(), $version );
 
 	foreach ( array( 'menus', 'load-more', 'popups' ) as $name ) {
 		list( $url, $version ) = asset( "assets/js/front/{$name}.js" );
-		wp_register_script( "bizbase-{$name}", $url, array(), $version, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_register_script(
+			"bizbase-{$name}",
+			$url,
+			array(),
+			$version,
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 
 	wp_localize_script(
@@ -42,7 +51,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\enqueue_assets', 20 );
 /**
  * Load the base stylesheet after GeneratePress.
  */
-function enqueue_assets() {
+function enqueue_assets(): void {
 	wp_enqueue_style( 'bizbase' );
 	wp_add_inline_style( 'bizbase', css_variables() );
 }
@@ -50,6 +59,6 @@ function enqueue_assets() {
 /**
  * Values from GeneratePress that our CSS needs.
  */
-function css_variables() {
+function css_variables(): string {
 	return sprintf( ':root{--bb-container:%dpx}', absint( generate_get_option( 'container_width' ) ) );
 }

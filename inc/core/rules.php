@@ -26,19 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Rule registry.
- */
-final class Rules {
-
-	/**
-	 * Name => definition.
-	 *
-	 * @var array[]
-	 */
-	public static $all = array();
-}
-
-/**
  * Register a rule type.
  *
  * @param string   $name     Rule name.
@@ -49,7 +36,7 @@ final class Rules {
  *                           ops: operators to offer. See rule_operators().
  * @param callable $callback Receives ( $op, $value, $key ) and returns true or false.
  */
-function register_rule( $name, $args, $callback ) {
+function register_rule( string $name, array $args, callable $callback ): void {
 	Rules::$all[ $name ] = wp_parse_args(
 		$args,
 		array(
@@ -69,7 +56,7 @@ function register_rule( $name, $args, $callback ) {
  *
  * @return array
  */
-function rule_operators() {
+function rule_operators(): array {
 	return array(
 		'is'           => __( 'is', 'bizbase' ),
 		'is_not'       => __( 'is not', 'bizbase' ),
@@ -91,7 +78,7 @@ function rule_operators() {
  * @param string $op       Operator.
  * @param mixed  $expected Value from the rule.
  */
-function compare( $actual, $op, $expected = '' ) {
+function compare( mixed $actual, string $op, mixed $expected = '' ): bool {
 	if ( 'exists' === $op || 'not_exists' === $op ) {
 		$empty = null === $actual || '' === $actual || array() === $actual || false === $actual;
 		return 'exists' === $op ? ! $empty : $empty;
@@ -146,7 +133,7 @@ function compare( $actual, $op, $expected = '' ) {
  *
  * @param array $rule Rule.
  */
-function rule_passes( $rule ) {
+function rule_passes( array $rule ): bool {
 	$type = isset( $rule['type'] ) && is_string( $rule['type'] ) ? $rule['type'] : '';
 
 	if ( ! isset( Rules::$all[ $type ] ) ) {
@@ -154,8 +141,8 @@ function rule_passes( $rule ) {
 	}
 
 	$definition = Rules::$all[ $type ];
-	$op         = one_of( isset( $rule['op'] ) ? $rule['op'] : '', $definition['ops'] );
-	$value      = isset( $rule['value'] ) ? $rule['value'] : '';
+	$op         = one_of( $rule['op'] ?? '', $definition['ops'] );
+	$value      = $rule['value'] ?? '';
 	$key        = isset( $rule['key'] ) && is_string( $rule['key'] ) ? $rule['key'] : '';
 
 	// Only the post and term pickers save a list.
@@ -177,7 +164,7 @@ function rule_passes( $rule ) {
  * @param mixed $rules Rule set. No rules means yes.
  * @return bool
  */
-function rules_pass( $rules ) {
+function rules_pass( mixed $rules ): bool {
 	$groups = is_array( $rules ) && ! empty( $rules['groups'] ) && is_array( $rules['groups'] ) ? $rules['groups'] : array();
 	$groups = array_filter( $groups );
 
@@ -212,7 +199,7 @@ function rules_pass( $rules ) {
  * @param mixed $rules Raw rule set.
  * @return array
  */
-function sanitize_rules( $rules ) {
+function sanitize_rules( mixed $rules ): array {
 	$clean = array(
 		'mode'   => is_array( $rules ) && isset( $rules['mode'] ) && 'hide' === $rules['mode'] ? 'hide' : 'show',
 		'groups' => array(),
@@ -230,7 +217,7 @@ function sanitize_rules( $rules ) {
 				continue;
 			}
 
-			$value = isset( $rule['value'] ) ? $rule['value'] : '';
+			$value = $rule['value'] ?? '';
 
 			$clean_group[] = array(
 				'type'  => sanitize_key( $rule['type'] ),

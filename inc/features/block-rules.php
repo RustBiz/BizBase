@@ -23,7 +23,7 @@ add_filter( 'pre_render_block', __NAMESPACE__ . '\hide_block_by_rules', PHP_INT_
  * @param string|null $pre   Null to render as normal.
  * @param array       $block Parsed block.
  */
-function hide_block_by_rules( $pre, $block ) {
+function hide_block_by_rules( $pre, array $block ): ?string {
 	if ( empty( $block['attrs']['bbRules'] ) ) {
 		return $pre;
 	}

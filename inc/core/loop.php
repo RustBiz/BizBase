@@ -15,60 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A stack of loop entries. The last one is the innermost loop.
- */
-final class Loop {
-
-	/**
-	 * Entries: type (post, term, row), item, index (from 1), count.
-	 *
-	 * @var array[]
-	 */
-	private static $stack = array();
-
-	/**
-	 * Enter a loop item.
-	 *
-	 * @param string $type  post, term or row.
-	 * @param mixed  $item  WP_Post, WP_Term or an array of repeater values.
-	 * @param int    $index Position, starting at 1.
-	 * @param int    $count Total items in this loop.
-	 */
-	public static function push( $type, $item, $index, $count ) {
-		self::$stack[] = compact( 'type', 'item', 'index', 'count' );
-	}
-
-	/**
-	 * Leave the current loop item.
-	 */
-	public static function pop() {
-		array_pop( self::$stack );
-	}
-
-	/**
-	 * The innermost entry, or the innermost entry of one type.
-	 *
-	 * @param string $type Optional type.
-	 * @return array|null
-	 */
-	public static function current( $type = '' ) {
-		foreach ( array_reverse( self::$stack ) as $entry ) {
-			if ( ! $type || $type === $entry['type'] ) {
-				return $entry;
-			}
-		}
-
-		return null;
-	}
-}
-
-/**
  * The post that dynamic tags and rules refer to. 0 when there is none, for
  * example in the header of an archive.
  *
  * @return int
  */
-function current_post_id() {
+function current_post_id(): int {
 	$loop = Loop::current( 'post' );
 
 	if ( $loop ) {
@@ -94,7 +46,7 @@ function current_post_id() {
  *
  * @return \WP_Term|null
  */
-function current_term() {
+function current_term(): ?\WP_Term {
 	$loop = Loop::current( 'term' );
 
 	if ( $loop ) {

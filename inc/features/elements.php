@@ -27,7 +27,7 @@ const ELEMENT_META = '_bizbase_element';
  *
  * @return array
  */
-function element_types() {
+function element_types(): array {
 	return array(
 		'header'  => array(
 			'label' => __( 'Header', 'bizbase' ),
@@ -69,26 +69,26 @@ function element_types() {
  *
  * @return array Hook => label.
  */
-function element_hooks() {
+function element_hooks(): array {
 	return apply_filters(
 		'bizbase_element_hooks',
 		array(
-			'wp_body_open'                    => __( 'Start of the page', 'bizbase' ),
-			'generate_before_header'          => __( 'Before the header', 'bizbase' ),
-			'generate_after_header'           => __( 'After the header', 'bizbase' ),
-			'generate_inside_container'       => __( 'Start of the content area', 'bizbase' ),
-			'generate_before_main_content'    => __( 'Before the main content', 'bizbase' ),
-			'generate_before_content'         => __( 'Before each post', 'bizbase' ),
-			'generate_after_entry_header'     => __( 'After the post title', 'bizbase' ),
-			'generate_after_entry_content'    => __( 'After the post content', 'bizbase' ),
-			'generate_after_content'          => __( 'After each post', 'bizbase' ),
-			'generate_after_main_content'     => __( 'After the main content', 'bizbase' ),
+			'wp_body_open'                          => __( 'Start of the page', 'bizbase' ),
+			'generate_before_header'                => __( 'Before the header', 'bizbase' ),
+			'generate_after_header'                 => __( 'After the header', 'bizbase' ),
+			'generate_inside_container'             => __( 'Start of the content area', 'bizbase' ),
+			'generate_before_main_content'          => __( 'Before the main content', 'bizbase' ),
+			'generate_before_content'               => __( 'Before each post', 'bizbase' ),
+			'generate_after_entry_header'           => __( 'After the post title', 'bizbase' ),
+			'generate_after_entry_content'          => __( 'After the post content', 'bizbase' ),
+			'generate_after_content'                => __( 'After each post', 'bizbase' ),
+			'generate_after_main_content'           => __( 'After the main content', 'bizbase' ),
 			'generate_before_right_sidebar_content' => __( 'Top of the right sidebar', 'bizbase' ),
 			'generate_after_right_sidebar_content'  => __( 'Bottom of the right sidebar', 'bizbase' ),
-			'generate_before_footer'          => __( 'Before the footer', 'bizbase' ),
-			'generate_before_footer_content'  => __( 'Start of the footer', 'bizbase' ),
-			'generate_after_footer_content'   => __( 'End of the footer', 'bizbase' ),
-			'generate_after_footer'           => __( 'After the footer', 'bizbase' ),
+			'generate_before_footer'                => __( 'Before the footer', 'bizbase' ),
+			'generate_before_footer_content'        => __( 'Start of the footer', 'bizbase' ),
+			'generate_after_footer_content'         => __( 'End of the footer', 'bizbase' ),
+			'generate_after_footer'                 => __( 'After the footer', 'bizbase' ),
 		)
 	);
 }
@@ -98,30 +98,30 @@ function element_hooks() {
  *
  * @return array
  */
-function element_defaults() {
+function element_defaults(): array {
 	return array(
-		'type'           => 'header',
-		'priority'       => 10,
-		'rules'          => array(
+		'type'          => 'header',
+		'priority'      => 10,
+		'rules'         => array(
 			'mode'   => 'show',
 			'groups' => array(),
 		),
 		// Block area.
-		'hook'           => 'generate_after_header',
+		'hook'          => 'generate_after_header',
 		// Page layout.
-		'hide'           => array(),
+		'hide'          => array(),
 		// Content and archive templates.
-		'noSidebar'      => true,
-		'fullWidth'      => false,
+		'noSidebar'     => true,
+		'fullWidth'     => false,
 		// Popup.
-		'trigger'        => 'click',
-		'delay'          => 5,
-		'scroll'         => 50,
-		'frequency'      => 'session',
-		'popupPosition'  => 'center',
-		'popupWidth'     => 560,
-		'popupLabel'     => '',
-		'closeOutside'   => true,
+		'trigger'       => 'click',
+		'delay'         => 5,
+		'scroll'        => 50,
+		'frequency'     => 'session',
+		'popupPosition' => 'center',
+		'popupWidth'    => 560,
+		'popupLabel'    => '',
+		'closeOutside'  => true,
 	);
 }
 
@@ -131,7 +131,7 @@ function element_defaults() {
  * @param int $post_id Element ID.
  * @return array
  */
-function element_settings( $post_id ) {
+function element_settings( int $post_id ): array {
 	return wp_parse_args( (array) get_post_meta( $post_id, ELEMENT_META, true ), element_defaults() );
 }
 
@@ -141,7 +141,7 @@ function element_settings( $post_id ) {
  * @param mixed $value Raw settings.
  * @return array
  */
-function sanitize_element( $value ) {
+function sanitize_element( mixed $value ): array {
 	$value = wp_parse_args( is_array( $value ) ? $value : array(), element_defaults() );
 	$hook  = is_string( $value['hook'] ) ? preg_replace( '/[^A-Za-z0-9_\-\/.]/', '', $value['hook'] ) : '';
 
@@ -169,13 +169,13 @@ add_action( 'init', __NAMESPACE__ . '\register_element_type' );
  * Register the post type and its settings. Only people who can edit theme
  * options (administrators) can manage elements.
  */
-function register_element_type() {
+function register_element_type(): void {
 	$capability = 'edit_theme_options';
 
 	register_post_type(
 		ELEMENT_TYPE,
 		array(
-			'labels'          => array(
+			'labels'                => array(
 				'name'               => __( 'Elements', 'bizbase' ),
 				'singular_name'      => __( 'Element', 'bizbase' ),
 				'add_new'            => __( 'Add element', 'bizbase' ),
@@ -187,14 +187,15 @@ function register_element_type() {
 				'not_found_in_trash' => __( 'No elements in the trash.', 'bizbase' ),
 				'all_items'          => __( 'Elements', 'bizbase' ),
 			),
-			'public'          => false,
-			'show_ui'         => true,
-			'show_in_menu'    => 'bizbase',
-			'show_in_rest'    => true,
-			'rest_base'       => 'bizbase-elements',
-			'supports'        => array( 'title', 'editor', 'custom-fields', 'revisions' ),
-			'map_meta_cap'    => false,
-			'capabilities'    => array(
+			'public'                => false,
+			'show_ui'               => true,
+			'show_in_menu'          => 'bizbase',
+			'show_in_rest'          => true,
+			'rest_base'             => 'bizbase-elements',
+			'rest_controller_class' => Elements_Controller::class,
+			'supports'              => array( 'title', 'editor', 'custom-fields', 'revisions' ),
+			'map_meta_cap'          => false,
+			'capabilities'          => array(
 				'edit_post'              => $capability,
 				'read_post'              => $capability,
 				'delete_post'            => $capability,
@@ -241,7 +242,7 @@ add_action( 'untrashed_post', __NAMESPACE__ . '\flush_elements' );
 /**
  * Forget the saved list of elements.
  */
-function flush_elements() {
+function flush_elements(): void {
 	wp_cache_delete( 'elements', 'bizbase' );
 }
 
@@ -250,7 +251,7 @@ function flush_elements() {
  *
  * @return \WP_Post[]
  */
-function all_elements() {
+function all_elements(): array {
 	$ids = wp_cache_get( 'elements', 'bizbase' );
 
 	if ( ! is_array( $ids ) ) {
@@ -288,7 +289,7 @@ function all_elements() {
  * @param string $type Optional type.
  * @return array Type => WP_Post[]; or WP_Post[] when a type is given.
  */
-function active_elements( $type = '' ) {
+function active_elements( string $type = '' ): array {
 	static $active = null;
 
 	if ( null === $active ) {
@@ -312,7 +313,7 @@ function active_elements( $type = '' ) {
 		return $active;
 	}
 
-	return isset( $active[ $type ] ) ? $active[ $type ] : array();
+	return $active[ $type ] ?? array();
 }
 
 /**
@@ -320,8 +321,8 @@ function active_elements( $type = '' ) {
  *
  * @return \WP_Post|null
  */
-function active_template() {
-	$type  = is_singular() || is_404() ? 'single' : 'archive';
+function active_template(): ?\WP_Post {
+	$type = is_singular() || is_404() ? 'single' : 'archive';
 
 	foreach ( active_elements( $type ) as $post ) {
 		// A template without rules covers all content, but not the 404 page.
@@ -341,7 +342,7 @@ function active_template() {
  * @param \WP_Post $post Element.
  * @return string
  */
-function render_element( $post ) {
+function render_element( \WP_Post $post ): string {
 	static $rendering = array();
 
 	if ( isset( $rendering[ $post->ID ] ) ) {
@@ -374,7 +375,7 @@ add_action( 'wp', __NAMESPACE__ . '\place_elements', 20 );
 /**
  * Put the matching elements into the page.
  */
-function place_elements() {
+function place_elements(): void {
 	if ( is_admin() || is_feed() ) {
 		return;
 	}
@@ -466,7 +467,7 @@ function place_elements() {
  * @param \WP_Post|null $single Content template.
  * @param \WP_Post|null $card   Post card.
  */
-function replace_template_parts( $single, $card ) {
+function replace_template_parts( ?\WP_Post $single, ?\WP_Post $card ): void {
 	$pick = function ( $part ) use ( $single, $card ) {
 		if ( in_array( $part, array( 'index', 'archive', 'search' ), true ) ) {
 			return $card;
@@ -513,7 +514,7 @@ add_filter( 'bizbase_css_sources', __NAMESPACE__ . '\element_css_sources' );
  *
  * @param string[] $sources Block markup.
  */
-function element_css_sources( $sources ) {
+function element_css_sources( array $sources ): array {
 	$active   = active_elements();
 	$template = active_template();
 
@@ -524,7 +525,7 @@ function element_css_sources( $sources ) {
 	}
 
 	foreach ( array( 'hook', 'popup' ) as $type ) {
-		foreach ( isset( $active[ $type ] ) ? $active[ $type ] : array() as $post ) {
+		foreach ( $active[ $type ] ?? array() as $post ) {
 			$sources[] = $post->post_content;
 		}
 	}
@@ -536,14 +537,15 @@ function element_css_sources( $sources ) {
 	return $sources;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Element list columns.
- * ---------------------------------------------------------------------- */
+ */
 
 add_filter(
 	'manage_' . ELEMENT_TYPE . '_posts_columns',
 	function ( $columns ) {
-		$date = isset( $columns['date'] ) ? $columns['date'] : '';
+		$date = $columns['date'] ?? '';
 		unset( $columns['date'] );
 
 		return $columns + array(
@@ -582,7 +584,7 @@ add_action(
  *
  * @param array $rules Rule set.
  */
-function rules_summary( $rules ) {
+function rules_summary( array $rules ): string {
 	if ( empty( $rules['groups'] ) ) {
 		return __( 'Entire site', 'bizbase' );
 	}
@@ -594,10 +596,13 @@ function rules_summary( $rules ) {
 		$parts = array();
 
 		foreach ( $group as $rule ) {
-			$definition = isset( Rules::$all[ $rule['type'] ] ) ? Rules::$all[ $rule['type'] ] : array( 'label' => $rule['type'], 'choices' => array() );
+			$definition = isset( Rules::$all[ $rule['type'] ] ) ? Rules::$all[ $rule['type'] ] : array(
+				'label'   => $rule['type'],
+				'choices' => array(),
+			);
 			$choices    = is_callable( $definition['choices'] ) ? call_user_func( $definition['choices'] ) : $definition['choices'];
 			$value      = is_array( $rule['value'] ) ? implode( ', ', $rule['value'] ) : $rule['value'];
-			$value      = isset( $choices[ $value ] ) ? $choices[ $value ] : $value;
+			$value      = $choices[ $value ] ?? $value;
 			$operator   = isset( $operators[ $rule['op'] ] ) ? $operators[ $rule['op'] ] : '';
 			$parts[]    = trim( preg_replace( '/\s+/', ' ', "{$definition['label']} {$rule['key']} {$operator} {$value}" ) );
 		}

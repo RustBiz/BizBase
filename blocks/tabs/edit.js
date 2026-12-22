@@ -10,6 +10,7 @@
 
 	bb.registerBlock( 'bizbase/tabs', {
 		icon: 'index-card',
+		template: [ [ 'bizbase/tab-item', { title: __( 'Tab 1', 'bizbase' ) } ], [ 'bizbase/tab-item', { title: __( 'Tab 2', 'bizbase' ) } ] ],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var set = bb.setter( props );
@@ -40,7 +41,6 @@
 			}, [ state.selected ] );
 
 			var inner = be.useInnerBlocksProps( { className: 'bb-tabs__panels' }, {
-				template: [ [ 'bizbase/tab-item', { title: __( 'Tab 1', 'bizbase' ) } ], [ 'bizbase/tab-item', { title: __( 'Tab 2', 'bizbase' ) } ] ],
 				renderAppender: false,
 			} );
 

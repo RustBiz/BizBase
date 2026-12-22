@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register the editor scripts. Also used on Appearance > Menus.
  */
-function register_editor_scripts() {
+function register_editor_scripts(): void {
 	if ( wp_script_is( 'bizbase-core', 'registered' ) ) {
 		return;
 	}
@@ -60,7 +60,7 @@ add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\enqueue_editor_scri
 /**
  * Load everything in the block editor.
  */
-function enqueue_editor_scripts() {
+function enqueue_editor_scripts(): void {
 	register_editor_scripts();
 
 	wp_enqueue_script( 'bizbase-extensions' );
@@ -83,7 +83,7 @@ add_action( 'enqueue_block_assets', __NAMESPACE__ . '\enqueue_canvas_styles' );
 /**
  * Base CSS inside the editor canvas, which is an iframe.
  */
-function enqueue_canvas_styles() {
+function enqueue_canvas_styles(): void {
 	if ( is_admin() ) {
 		wp_enqueue_style( 'bizbase' );
 		wp_add_inline_style( 'bizbase', css_variables() );
@@ -100,12 +100,12 @@ function enqueue_canvas_styles() {
  *
  * @return array
  */
-function editor_data() {
+function editor_data(): array {
 	$style_targets    = array();
 	$block_attributes = array();
-	$menus         = array();
-	$tags          = array();
-	$rules         = array();
+	$menus            = array();
+	$tags             = array();
+	$rules            = array();
 
 	foreach ( array_keys( block_folders() ) as $folder ) {
 		$name = "bizbase/{$folder}";
@@ -116,12 +116,18 @@ function editor_data() {
 	}
 
 	foreach ( get_registered_nav_menus() as $location => $label ) {
-		/* translators: %s: menu location */
-		$menus[] = array( 'value' => $location, 'label' => sprintf( __( 'Location: %s', 'bizbase' ), $label ) );
+		$menus[] = array(
+			'value' => $location,
+			/* translators: %s: menu location */
+			'label' => sprintf( __( 'Location: %s', 'bizbase' ), $label ),
+		);
 	}
 
 	foreach ( wp_get_nav_menus() as $menu ) {
-		$menus[] = array( 'value' => (string) $menu->term_id, 'label' => $menu->name );
+		$menus[] = array(
+			'value' => (string) $menu->term_id,
+			'label' => $menu->name,
+		);
 	}
 
 	foreach ( Tags::$all as $name => $tag ) {
@@ -147,17 +153,17 @@ function editor_data() {
 	}
 
 	return array(
-		'styles'       => config( 'styles' ),
-		'styleTargets' => $style_targets,
+		'styles'          => config( 'styles' ),
+		'styleTargets'    => $style_targets,
 		'blockAttributes' => $block_attributes,
-		'media'        => array(
+		'media'           => array(
 			'tablet' => generate_get_media_query( 'tablet' ),
 			'mobile' => generate_get_media_query( 'mobile' ),
 		),
-		'shapes'       => config( 'shapes' ),
-		'svgAllowed'   => array_map( 'array_keys', svg_allowed() ),
-		'tags'         => $tags,
-		'tagGroups'    => array(
+		'shapes'          => config( 'shapes' ),
+		'svgAllowed'      => array_map( 'array_keys', svg_allowed() ),
+		'tags'            => $tags,
+		'tagGroups'       => array(
 			'site'    => __( 'Site', 'bizbase' ),
 			'post'    => __( 'Post', 'bizbase' ),
 			'archive' => __( 'Archive and terms', 'bizbase' ),
@@ -165,22 +171,22 @@ function editor_data() {
 			'acf'     => __( 'ACF and loops', 'bizbase' ),
 			'other'   => __( 'Other', 'bizbase' ),
 		),
-		'rules'        => $rules,
-		'operators'    => rule_operators(),
-		'menus'        => $menus,
-		'postTypes'    => to_options( post_type_choices() ),
-		'taxonomies'   => to_options( taxonomy_choices() ),
-		'imageSizes'   => to_options( array_combine( get_intermediate_image_sizes(), get_intermediate_image_sizes() ) + array( 'full' => 'full' ) ),
-		'elements'     => array(
+		'rules'           => $rules,
+		'operators'       => rule_operators(),
+		'menus'           => $menus,
+		'postTypes'       => to_options( post_type_choices() ),
+		'taxonomies'      => to_options( taxonomy_choices() ),
+		'imageSizes'      => to_options( array_combine( get_intermediate_image_sizes(), get_intermediate_image_sizes() ) + array( 'full' => 'full' ) ),
+		'elements'        => array(
 			'types'    => element_types(),
 			'hooks'    => to_options( element_hooks() ),
 			'hide'     => to_options( hideable_parts() ),
 			'defaults' => element_defaults(),
 			'metaKey'  => ELEMENT_META,
 		),
-		'phone'        => (string) setting( 'phone' ),
-		'limits'       => user_limits( 'settings' ),
-		'hasAcf'       => has_acf(),
+		'phone'           => (string) setting( 'phone' ),
+		'limits'          => user_limits( 'settings' ),
+		'hasAcf'          => has_acf(),
 	);
 }
 
@@ -189,7 +195,7 @@ function editor_data() {
  *
  * @param array $choices Value => label.
  */
-function to_options( $choices ) {
+function to_options( array $choices ): array {
 	$options = array();
 
 	foreach ( $choices as $value => $label ) {

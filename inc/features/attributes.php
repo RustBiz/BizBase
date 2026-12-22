@@ -25,7 +25,7 @@ add_filter( 'render_block', __NAMESPACE__ . '\apply_custom_attributes', 20, 2 );
  * @param string $html  Rendered block.
  * @param array  $block Parsed block.
  */
-function apply_custom_attributes( $html, $block ) {
+function apply_custom_attributes( $html, array $block ): string {
 	if ( '' === trim( (string) $html ) || empty( $block['attrs']['bbAttrs'] ) || ! is_array( $block['attrs']['bbAttrs'] ) ) {
 		return $html;
 	}
@@ -78,9 +78,9 @@ function apply_custom_attributes( $html, $block ) {
  *
  * @param string $name Lower-case attribute name.
  */
-function is_allowed_attribute( $name ) {
+function is_allowed_attribute( string $name ): bool {
 	$valid   = (bool) preg_match( '/^[a-z_:@][a-z0-9_:.@-]*$/', $name );
-	$allowed = $valid && 0 !== strpos( $name, 'on' ) && 'srcdoc' !== $name;
+	$allowed = $valid && ! str_starts_with( $name, 'on' ) && 'srcdoc' !== $name;
 
 	// "@click" and "x-on:click" run code when Alpine.js or Vue is on the page.
 	if ( preg_match( '/^(@|:|v-|x-(on|init|data|bind|effect|html))/', $name ) ) {

@@ -18,7 +18,7 @@ add_action( 'after_setup_theme', __NAMESPACE__ . '\register_menu_locations', 20 
 /**
  * Extra menu locations. The parent theme registers "primary".
  */
-function register_menu_locations() {
+function register_menu_locations(): void {
 	register_nav_menus(
 		array(
 			'secondary' => __( 'Secondary Menu', 'bizbase' ),
@@ -32,7 +32,7 @@ add_action( 'widgets_init', __NAMESPACE__ . '\register_offcanvas_widgets', 20 );
 /**
  * Widget area below the off-canvas menu, for a phone number or a donate button.
  */
-function register_offcanvas_widgets() {
+function register_offcanvas_widgets(): void {
 	register_sidebar(
 		array(
 			'id'            => 'bizbase-offcanvas',
@@ -52,13 +52,14 @@ function register_offcanvas_widgets() {
  * @param string $key    sticky or offcanvas.
  * @param string $screen desktop or mobile.
  */
-function menu_setting_on( $key, $screen ) {
+function menu_setting_on( string $key, string $screen ): bool {
 	return in_array( setting( $key ), array( 'all', $screen ), true );
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Mobile menu.
- * ---------------------------------------------------------------------- */
+ */
 
 add_filter(
 	'generate_mobile_menu_media_query',
@@ -85,7 +86,7 @@ add_action( 'generate_after_primary_menu', __NAMESPACE__ . '\print_mobile_menu',
 /**
  * Print the Mobile Menu next to the primary one. CSS shows one or the other.
  */
-function print_mobile_menu() {
+function print_mobile_menu(): void {
 	if ( has_nav_menu( 'mobile' ) ) {
 		wp_nav_menu(
 			array(
@@ -106,7 +107,7 @@ add_filter( 'generate_logo_output', __NAMESPACE__ . '\alternative_logos' );
  *
  * @param string $html Logo HTML.
  */
-function alternative_logos( $html ) {
+function alternative_logos( string $html ): string {
 	foreach ( array( 'sticky', 'mobile' ) as $type ) {
 		$url = setting( "{$type}_logo" );
 
@@ -119,14 +120,15 @@ function alternative_logos( $html ) {
 	return $html;
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Sticky menu.
- * ---------------------------------------------------------------------- */
+ */
 
 /**
  * The element that sticks: a CSS selector.
  */
-function sticky_selector() {
+function sticky_selector(): string {
 	$inside_header = in_array( generate_get_navigation_location(), array( 'nav-float-right', 'nav-float-left' ), true );
 	$has_own_bar   = in_array( generate_get_navigation_location(), array( 'nav-below-header', 'nav-above-header' ), true );
 	$target        = setting( 'sticky_target' );
@@ -144,7 +146,7 @@ add_filter( 'body_class', __NAMESPACE__ . '\menu_body_classes' );
  *
  * @param string[] $classes Body classes.
  */
-function menu_body_classes( $classes ) {
+function menu_body_classes( array $classes ): array {
 	if ( has_nav_menu( 'mobile' ) ) {
 		$classes[] = 'bb-has-mobile-menu';
 	}
@@ -160,7 +162,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\menu_assets', 30 );
 /**
  * Settings for menus.js and the CSS that depends on Customizer values.
  */
-function menu_assets() {
+function menu_assets(): void {
 	$breakpoint = absint( setting( 'mobile_breakpoint' ) );
 	$mobile     = "(max-width:{$breakpoint}px)";
 	$desktop    = '(min-width:' . ( $breakpoint + 1 ) . 'px)';
@@ -211,12 +213,12 @@ function menu_assets() {
 		'bizbase-menus',
 		'bizbaseMenus',
 		array(
-			'sticky'           => isset( $ranges[ setting( 'sticky' ) ] ) ? array(
+			'sticky'          => isset( $ranges[ setting( 'sticky' ) ] ) ? array(
 				'selector' => sticky_selector(),
 				'hide'     => (bool) setting( 'sticky_hide' ),
 			) : null,
-			'offcanvasMobile'  => menu_setting_on( 'offcanvas', 'mobile' ),
-			'close'            => __( 'Close menu', 'bizbase' ),
+			'offcanvasMobile' => menu_setting_on( 'offcanvas', 'mobile' ),
+			'close'           => __( 'Close menu', 'bizbase' ),
 		)
 	);
 
@@ -225,16 +227,17 @@ function menu_assets() {
 	}
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Off-canvas menu.
- * ---------------------------------------------------------------------- */
+ */
 
 add_action( 'wp_footer', __NAMESPACE__ . '\print_offcanvas', 5 );
 /**
  * Print the panel. menus.js opens it from the GeneratePress menu button, from
  * the button below, and from any link to #offcanvas.
  */
-function print_offcanvas() {
+function print_offcanvas(): void {
 	if ( 'off' === setting( 'offcanvas' ) ) {
 		return;
 	}
@@ -277,7 +280,7 @@ add_action( 'wp', __NAMESPACE__ . '\offcanvas_menu_bar_button', 20 );
 /**
  * Menu bar button that opens the panel on large screens.
  */
-function offcanvas_menu_bar_button() {
+function offcanvas_menu_bar_button(): void {
 	if ( ! menu_setting_on( 'offcanvas', 'desktop' ) || is_admin() ) {
 		return;
 	}
@@ -295,15 +298,16 @@ function offcanvas_menu_bar_button() {
 	);
 }
 
-/* -------------------------------------------------------------------------
+/*
+-------------------------------------------------------------------------
  * Secondary menu.
- * ---------------------------------------------------------------------- */
+ */
 
 add_action( 'wp', __NAMESPACE__ . '\place_secondary_menu', 60 );
 /**
  * Hook the secondary menu into its position.
  */
-function place_secondary_menu() {
+function place_secondary_menu(): void {
 	if ( is_admin() || ! has_nav_menu( 'secondary' ) || is_part_hidden( 'secondary' ) ) {
 		return;
 	}
@@ -319,7 +323,7 @@ function place_secondary_menu() {
 	add_action(
 		$hook,
 		function () {
-			$modes = array(
+			$modes  = array(
 				'toggle' => 'dropdown',
 				'show'   => 'none',
 				'hide'   => 'none',

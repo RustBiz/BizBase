@@ -10,12 +10,11 @@
 
 	bb.registerBlock( 'bizbase/grid', {
 		icon: 'grid-view',
+		template: [ [ 'bizbase/container' ], [ 'bizbase/container' ], [ 'bizbase/container' ] ],
 		edit: function ( props ) {
 			var a = props.attributes;
 			var blockProps = be.useBlockProps( { className: 'bb-grid', style: Object.assign( bb.columnStyle( a ), bb.backgroundStyle( a ) ) } );
-			var inner = be.useInnerBlocksProps( blockProps, {
-				template: [ [ 'bizbase/container' ], [ 'bizbase/container' ], [ 'bizbase/container' ] ],
-			} );
+			var inner = be.useInnerBlocksProps( blockProps );
 
 			return h( wp.element.Fragment, null,
 				h( bb.SettingsPanel, { title: __( 'Columns', 'bizbase' ) },

@@ -182,8 +182,9 @@
 
 	bb.registerBlock( 'bizbase/query', {
 		icon: 'update',
+		template: TEMPLATE,
 		edit: function ( props ) {
-			var inner = be.useInnerBlocksProps( { className: 'bb-query__item' }, { template: TEMPLATE } );
+			var inner = be.useInnerBlocksProps( { className: 'bb-query__item' } );
 
 			return h( wp.element.Fragment, null,
 				h( QueryPanels, props ),

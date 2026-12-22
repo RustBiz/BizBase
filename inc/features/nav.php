@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Get the HTML of a menu.
  *
- * @param array $args {
+ * Arguments:
  *     menu        Menu ID, or a theme location name.
  *     label       Accessible name.
  *     class       Extra classes.
@@ -30,10 +30,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     submenu     hover or click.
  *     vertical    True for a stacked menu.
  *     toggle_text Text on the menu button. Empty shows only the icon.
- * }
+ *
+ * @param array $args Arguments. Missing ones get a default.
  * @return string
  */
-function render_nav( $args ) {
+function render_nav( array $args ): string {
 	static $count = 0;
 
 	$args = wp_parse_args(
@@ -61,13 +62,11 @@ function render_nav( $args ) {
 
 	wp_enqueue_script( 'bizbase-menus' );
 
-	$classes = array_filter(
-		array(
-			'bb-nav',
-			'bb-nav--' . sanitize_html_class( $args['mobile'] ),
-			$args['vertical'] ? 'bb-nav--vertical' : 'bb-nav--horizontal',
-			'click' === $args['submenu'] || $args['vertical'] ? 'bb-nav--click' : 'bb-nav--hover',
-		)
+	$classes = array(
+		'bb-nav',
+		'bb-nav--' . sanitize_html_class( $args['mobile'] ),
+		$args['vertical'] ? 'bb-nav--vertical' : 'bb-nav--horizontal',
+		'click' === $args['submenu'] || $args['vertical'] ? 'bb-nav--click' : 'bb-nav--hover',
 	);
 
 	$css    = '';
@@ -90,7 +89,7 @@ function render_nav( $args ) {
 	$class = implode( ' ', $classes );
 
 	if ( $args['attributes'] ) {
-		// get_block_wrapper_attributes() always prints class="...".
+		// The attribute string always has a class.
 		$attributes = preg_replace( '/class="/', 'class="' . esc_attr( $class ) . ' ', $args['attributes'], 1 );
 	} else {
 		$attributes = trim( html_attributes( array( 'class' => trim( $class . ' ' . $args['class'] ) ) ) );
@@ -113,7 +112,7 @@ function render_nav( $args ) {
  * @param int|string $menu    Menu ID or location name.
  * @param string     $list_id ID for the list.
  */
-function nav_list( $menu, $list_id ) {
+function nav_list( int|string $menu, string $list_id ): string {
 	$locations = get_nav_menu_locations();
 	$menu_id   = is_numeric( $menu ) ? (int) $menu : ( isset( $locations[ $menu ] ) ? (int) $locations[ $menu ] : 0 );
 
@@ -142,7 +141,7 @@ function nav_list( $menu, $list_id ) {
  *
  * @param int $breakpoint Width in px.
  */
-function nav_breakpoint_css( $breakpoint ) {
+function nav_breakpoint_css( int $breakpoint ): string {
 	static $printed = array();
 
 	if ( isset( $printed[ $breakpoint ] ) ) {
@@ -168,7 +167,7 @@ add_filter( 'walker_nav_menu_start_el', __NAMESPACE__ . '\submenu_button', 10, 4
  * @param int       $depth Depth.
  * @param \stdClass $args  Menu arguments.
  */
-function submenu_button( $html, $item, $depth, $args ) {
+function submenu_button( string $html, \WP_Post $item, int $depth, $args ): string {
 	if ( empty( $args->bizbase_nav ) || ! in_array( 'menu-item-has-children', (array) $item->classes, true ) ) {
 		return $html;
 	}

@@ -10,8 +10,9 @@
 
 	bb.registerBlock( 'bizbase/tab-item', {
 		icon: 'media-default',
+		template: [ [ 'bizbase/text' ] ],
 		edit: function ( props ) {
-			var inner = be.useInnerBlocksProps( be.useBlockProps( { className: 'bb-tabs__panel' } ), { template: [ [ 'bizbase/text' ] ], templateLock: false } );
+			var inner = be.useInnerBlocksProps( be.useBlockProps( { className: 'bb-tabs__panel' } ), { templateLock: false } );
 
 			return h( wp.element.Fragment, null,
 				h( bb.SettingsPanel, { title: __( 'Tab', 'bizbase' ) },
